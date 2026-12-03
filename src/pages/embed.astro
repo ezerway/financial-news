@@ -1,0 +1,67 @@
+---
+import Layout from "@layouts/Layout.astro";
+---
+
+<Layout
+	title="Nhúng Bảng Giá Vàng & Xăng Dầu Miễn Phí (Embed Widget) - Financial News"
+	description="Mã nhúng iframe miễn phí bảng giá vàng SJC, giá xăng dầu Petrolimex và giá gas cập nhật tự động hàng ngày cho website, blog và diễn đàn."
+>
+	<div class="mx-auto max-w-4xl space-y-8">
+		<div class="rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 shadow-xs dark:border-white/10 dark:bg-gray-900/90">
+			<h2 class="text-xl font-bold text-gray-900 dark:text-white">
+				Nhúng Bảng Giá Tự Động Miễn Phí Cho Website / Blog
+			</h2>
+			<p class="mt-2 text-sm text-gray-600 dark:text-gray-300">
+				Sao chép đoạn mã HTML dưới đây dán vào bất kỳ bài viết WordPress, Blogspot, Next.js hoặc trang tin nào để hiển thị bảng giá cập nhật tự động hàng ngày từ <strong>Financial News</strong>.
+			</p>
+
+			<div class="mt-6 space-y-6">
+				<div>
+					<div class="mb-2 flex items-center justify-between">
+						<span class="text-sm font-bold text-amber-600 dark:text-amber-400">1. Widget Giá Vàng SJC, PNJ, 24K</span>
+						<button type="button" data-copy-target="embed-gold" class="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-500">
+							Sao chép mã
+						</button>
+					</div>
+					<pre id="embed-gold" class="overflow-x-auto rounded-xl bg-gray-950 p-4 text-xs text-emerald-300"><code>{`<iframe src="https://financial-news.ezerway.com/gold/widget/" width="100%" height="620" style="border:0;border-radius:16px;" loading="lazy" title="Bảng Giá Vàng Hôm Nay - Financial News"></iframe>
+<p style="font-size:12px;text-align:right;">Nguồn: <a href="https://financial-news.ezerway.com/gold/" target="_blank" rel="noopener">Giá vàng hôm nay - Financial News</a></p>`}</code></pre>
+				</div>
+
+				<div>
+					<div class="mb-2 flex items-center justify-between">
+						<span class="text-sm font-bold text-blue-600 dark:text-blue-400">2. Widget Giá Xăng Dầu Petrolimex</span>
+						<button type="button" data-copy-target="embed-oil" class="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-500">
+							Sao chép mã
+						</button>
+					</div>
+					<pre id="embed-oil" class="overflow-x-auto rounded-xl bg-gray-950 p-4 text-xs text-emerald-300"><code>{`<iframe src="https://financial-news.ezerway.com/oil/widget/" width="100%" height="620" style="border:0;border-radius:16px;" loading="lazy" title="Giá Xăng Dầu Petrolimex Hôm Nay - Financial News"></iframe>
+<p style="font-size:12px;text-align:right;">Nguồn: <a href="https://financial-news.ezerway.com/oil/" target="_blank" rel="noopener">Giá xăng dầu hôm nay - Financial News</a></p>`}</code></pre>
+				</div>
+
+				<div>
+					<div class="mb-2 flex items-center justify-between">
+						<span class="text-sm font-bold text-emerald-600 dark:text-emerald-400">3. API Dữ Liệu JSON Trực Tiếp (Dành cho Lập trình viên)</span>
+					</div>
+					<pre class="overflow-x-auto rounded-xl bg-gray-950 p-4 text-xs text-sky-300"><code>GET https://financial-news.ezerway.com/api/latest.json</code></pre>
+				</div>
+			</div>
+		</div>
+	</div>
+</Layout>
+
+<script is:inline>
+(function() {
+	document.querySelectorAll('[data-copy-target]').forEach(function(btn) {
+		btn.addEventListener('click', function() {
+			const id = btn.getAttribute('data-copy-target');
+			const el = id ? document.getElementById(id) : null;
+			if (!el) return;
+			navigator.clipboard?.writeText(el.textContent || '').then(function() {
+				const orig = btn.textContent;
+				btn.textContent = 'Đã sao chép ✓';
+				setTimeout(function() { btn.textContent = orig; }, 1800);
+			});
+		});
+	});
+})();
+</script>

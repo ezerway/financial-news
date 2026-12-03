@@ -1,0 +1,132 @@
+---
+import Layout from "@layouts/Layout.astro";
+import Chart from "@components/Chart.astro";
+import GoldCalculator from "@components/GoldCalculator.astro";
+import FaqSection from "@components/FaqSection.astro";
+import { getCollection } from "astro:content";
+import { toTableItems, toChart, attachComparison } from "@libs/commonTransformer";
+import { formatSeoDate } from "@libs/seoHelper";
+import { toSeoSlug } from "@libs/slugHelper";
+
+export async function getStaticPaths() {
+	const collection = await getCollection("gold");
+	const items = attachComparison(toTableItems(collection, "gold"), "masp", ["giamua", "giaban"]);
+	const latest = items.at(-1);
+	const rows: any[] = latest?.data || [];
+
+	const seen = new Set<string>();
+	const paths: any[] = [];
+	for (const row of rows) {
+		const slug = toSeoSlug(row.masp || row.tensp);
+		if (!slug || slug === "widget" || seen.has(slug)) continue;
+		seen.add(slug);
+		paths.push({
+			params: { slug },
+			props: {
+				row,
+				latestDate: latest?.date,
+				allItems: items,
+				latestRows: rows,
+			},
+		});
+	}
+	return paths;
+}
+
+const { row, latestDate, allItems, latestRows } = Astro.props;
+const dateLabel = formatSeoDate(latestDate, "vi");
+const buyNum = Number(String(row.giamua || 0).replace(/,/g, ""));
+const sellNum = Number(String(row.giaban || 0).replace(/,/g, ""));
+const spreadNum = Math.max(0, sellNum - buyNum);
+const buyStr = buyNum.toLocaleString("vi-VN");
+const sellStr = sellNum.toLocaleString("vi-VN");
+const spreadStr = spreadNum.toLocaleString("vi-VN");
+
+const chart = toChart(allItems, "masp", "giaban", 30, [row.masp]);
+
+const pageTitle = `Giá Vàng ${row.tensp} (${row.masp}) Hôm Nay ${dateLabel}: Mua ${buyStr} - Bán ${sellStr} | Financial News`;
+const pageDesc = `Bảng giá vàng ${row.tensp} (${row.masp}) hôm nay ${dateLabel}: Giá mua vào ${buyStr}, giá bán ra ${sellStr}, chênh lệch ${spreadStr} (nghìn đ/chỉ). Biểu đồ 30 ngày & công cụ quy đổi.`;
+
+const faqs = [
+	{
+		question: `Giá vàng ${row.tensp} (${row.masp}) hôm nay ${dateLabel} bao nhiêu?`,
+		answer: `Ngày ${dateLabel}, vàng ${row.tensp} (${row.masp}) niêm yết mua vào ${buyStr} và bán ra ${sellStr} nghìn đồng/chỉ (chênh lệch ${spreadStr} nghìn đồng/chỉ).`,
+	},
+	{
+		question: `1 lượng vàng ${row.masp} hôm nay quy đổi ra bao nhiêu tiền?`,
+		answer: `Với giá bán ra ${sellStr} nghìn đồng/chỉ, 1 lượng (10 chỉ) vàng ${row.tensp} tương đương ${(sellNum * 10000).toLocaleString("vi-VN")} VNĐ.`,
+	},
+];
+
+const breadcrumbs = [
+	{ name: "Bảng điều khiển", url: "/" },
+	{ name: "Giá Vàng", url: "/gold/" },
+	{ name: `${row.tensp} (${row.masp})`, url: `/gold/${toSeoSlug(row.masp || row.tensp)}/` },
+];
+---
+
+<Layout title={pageTitle} description={pageDesc} faqs={faqs} breadcrumbs={breadcrumbs}>
+	<div class="space-y-6">
+		<nav class="text-xs font-medium text-gray-500 dark:text-gray-400">
+			<a href="/" class="hover:text-indigo-600">Trang chủ</a>
+			<span class="mx-1.5">/</span>
+			<a href="/gold/" class="hover:text-indigo-600">Giá Vàng</a>
+			<span class="mx-1.5">/</span>
+			<span class="text-gray-900 dark:text-white">{row.tensp} ({row.masp})</span>
+		</nav>
+
+		<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+			<div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs dark:border-white/10 dark:bg-gray-900/90">
+				<div class="text-xs font-bold uppercase text-gray-500 dark:text-gray-400">Giá Mua Vào ({row.masp})</div>
+				<div class="mt-2 text-2xl font-black text-gray-900 dark:text-white">{buyStr}</div>
+				<div class="mt-1 text-xs text-gray-400">Nghìn VNĐ / chỉ • {dateLabel}</div>
+			</div>
+			<div class="rounded-2xl border border-amber-200 bg-amber-50/40 p-5 shadow-xs dark:border-amber-500/30 dark:bg-amber-950/20">
+				<div class="text-xs font-bold uppercase text-amber-700 dark:text-amber-300">Giá Bán Ra ({row.masp})</div>
+				<div class="mt-2 text-2xl font-black text-amber-700 dark:text-amber-300">{sellStr}</div>
+				<div class="mt-1 text-xs text-amber-600/80 dark:text-amber-400/80">Nghìn VNĐ / chỉ • {dateLabel}</div>
+			</div>
+			<div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs dark:border-white/10 dark:bg-gray-900/90">
+				<div class="text-xs font-bold uppercase text-indigo-600 dark:text-indigo-400">Chênh lệch Mua - Bán</div>
+				<div class="mt-2 text-2xl font-black text-indigo-600 dark:text-indigo-400">{spreadStr}</div>
+				<div class="mt-1 text-xs text-gray-400">Nghìn VNĐ / chỉ</div>
+			</div>
+		</div>
+
+		<GoldCalculator items={[row, ...latestRows.filter((r: any) => r.masp !== row.masp)]} locale="vi" />
+
+		<div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs dark:border-white/10 dark:bg-gray-900/90">
+			<h2 class="mb-3 text-base font-bold text-gray-900 dark:text-white">
+				Biểu đồ lịch sử 30 ngày — {row.tensp} ({row.masp})
+			</h2>
+			<Chart id="gold-detail-chart" series={chart.series} categories={chart.categories} />
+		</div>
+
+		<FaqSection title={`Câu hỏi thường gặp về Vàng ${row.masp}`} faqs={faqs} />
+
+		<section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs dark:border-white/10 dark:bg-gray-900/90">
+			<div class="mb-3 flex items-center justify-between">
+				<h2 class="text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+					Các loại vàng khác hôm nay
+				</h2>
+				<a href="/gold/" class="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+					Xem toàn bộ bảng giá →
+				</a>
+			</div>
+			<div class="flex flex-wrap gap-2">
+				{latestRows.map((r: any) => (
+					<a
+						href={`/gold/${toSeoSlug(r.masp || r.tensp)}/`}
+						class={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+							r.masp === row.masp
+								? "bg-amber-600 text-white"
+								: "bg-gray-100 text-gray-700 hover:bg-amber-50 hover:text-amber-700 dark:bg-gray-800 dark:text-gray-300"
+						}`}
+					>
+						{r.tensp} ({r.masp})
+					</a>
+				))}
+			</div>
+		</section>
+	</div>
+</Layout>

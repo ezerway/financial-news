@@ -17,6 +17,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       changefreq: 'daily',
+      lastmod: new Date(),
       filter: (page) => !page.includes('/go/')
     })
   ],

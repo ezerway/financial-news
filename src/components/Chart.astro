@@ -74,10 +74,41 @@ const chartData = {
 ---
 
 <script>
-	import Highcharts from "highcharts";
-	document.querySelectorAll(".astro-chart").forEach((el) => {
+	let highchartsPromise: Promise<any> | null = null;
+	const loadHighcharts = () => {
+		if (!highchartsPromise) {
+			highchartsPromise = import("highcharts").then((m) => m.default || m);
+		}
+		return highchartsPromise;
+	};
+
+	const renderChart = async (el: HTMLElement) => {
+		if (el.dataset.rendered === "1") return;
+		el.dataset.rendered = "1";
+		const Highcharts = await loadHighcharts();
 		const chartData = JSON.parse(el.dataset.chart || "{}");
 		Highcharts.chart(el, chartData);
-	});
+	};
+
+	const chartEls = document.querySelectorAll<HTMLElement>(".astro-chart");
+	if (chartEls.length > 0) {
+		if ("IntersectionObserver" in window) {
+			const observer = new IntersectionObserver(
+				(entries) => {
+					entries.forEach((entry) => {
+						if (entry.isIntersecting) {
+							const target = entry.target as HTMLElement;
+							observer.unobserve(target);
+							renderChart(target);
+						}
+					});
+				},
+				{ rootMargin: "200px" },
+			);
+			chartEls.forEach((el) => observer.observe(el));
+		} else {
+			chartEls.forEach((el) => renderChart(el));
+		}
+	}
 </script>
-<div id={id} class="astro-chart" data-chart={JSON.stringify(chartData)}></div>
+<div id={id} class="astro-chart min-h-[320px]" data-chart={JSON.stringify(chartData)}></div>

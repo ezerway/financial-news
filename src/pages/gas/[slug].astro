@@ -1,0 +1,143 @@
+---
+import Layout from "@layouts/Layout.astro";
+import Chart from "@components/Chart.astro";
+import FaqSection from "@components/FaqSection.astro";
+import { getCollection } from "astro:content";
+import { toTableItems, toChart, attachComparison } from "@libs/commonTransformer";
+import { formatSeoDate } from "@libs/seoHelper";
+import { toSeoSlug } from "@libs/slugHelper";
+
+export async function getStaticPaths() {
+	const collection = await getCollection("gas");
+	const items = attachComparison(toTableItems(collection, "gas"), "title", [
+		"type_1_price",
+		"type_2_price",
+	]);
+	const latest = items.at(-1);
+	const rows: any[] = latest?.data || [];
+
+	const seen = new Set<string>();
+	const paths: any[] = [];
+	for (const row of rows) {
+		const slug = toSeoSlug(row.title);
+		if (!slug || slug === "widget" || seen.has(slug)) continue;
+		seen.add(slug);
+		paths.push({
+			params: { slug },
+			props: {
+				province: row.title,
+				row,
+				latestDate: latest?.date,
+				allItems: items,
+				allProvinces: rows.map((r) => ({ title: r.title, slug: toSeoSlug(r.title) })),
+			},
+		});
+	}
+	return paths;
+}
+
+const { province, row, latestDate, allItems, allProvinces } = Astro.props;
+const dateLabel = formatSeoDate(latestDate, "vi");
+const p12 = Number(row.type_1_price || 0).toLocaleString("vi-VN");
+const p45 = Number(row.type_2_price || 0).toLocaleString("vi-VN");
+const diff12 = typeof row.type_1_price_diff === "number" ? row.type_1_price_diff : 0;
+
+const chart = toChart(allItems, "title", "type_1_price", 30, [province]);
+
+const pageTitle = `Giá Gas ${province} Hôm Nay ${dateLabel}: Bình 12kg ${p12}đ, 45kg ${p45}đ | Financial News`;
+const pageDesc = `Cập nhật bảng giá gas tại ${province} hôm nay ${dateLabel}: Bình gas dân dụng 12kg giá ${p12}đ, bình gas công nghiệp 45kg giá ${p45}đ. Biểu đồ biến động 30 ngày mới nhất.`;
+
+const faqs = [
+	{
+		question: `Giá 1 bình gas 12kg tại ${province} hôm nay ${dateLabel} bao nhiêu?`,
+		answer: `Cập nhật ngày ${dateLabel}, giá bán lẻ bình gas dân dụng 12kg tại ${province} là ${p12} VNĐ/bình.`,
+	},
+	{
+		question: `Giá bình gas công nghiệp 45kg tại ${province} hôm nay bao nhiêu?`,
+		answer: `Bình gas công nghiệp 45kg tại khu vực ${province} ngày ${dateLabel} có giá niêm yết ${p45} VNĐ/bình.`,
+	},
+];
+
+const breadcrumbs = [
+	{ name: "Bảng điều khiển", url: "/" },
+	{ name: "Giá Gas", url: "/gas/" },
+	{ name: `Giá Gas ${province}`, url: `/gas/${toSeoSlug(province)}/` },
+];
+---
+
+<Layout title={pageTitle} description={pageDesc} faqs={faqs} breadcrumbs={breadcrumbs}>
+	<div class="space-y-6">
+		<nav class="text-xs font-medium text-gray-500 dark:text-gray-400">
+			<a href="/" class="hover:text-indigo-600">Trang chủ</a>
+			<span class="mx-1.5">/</span>
+			<a href="/gas/" class="hover:text-indigo-600">Giá Gas</a>
+			<span class="mx-1.5">/</span>
+			<span class="text-gray-900 dark:text-white">{province}</span>
+		</nav>
+
+		<p class="rounded-xl border border-emerald-200/70 bg-emerald-50/50 px-4 py-3 text-sm leading-relaxed text-gray-700 dark:border-emerald-500/20 dark:bg-emerald-950/20 dark:text-gray-200">
+			Cập nhật ngày <strong>{dateLabel}</strong>: Giá bán lẻ bình gas 12kg tại <strong>{province}</strong> ở mức <strong>{p12} đ</strong> và bình gas công nghiệp 45kg là <strong>{p45} đ</strong>.
+		</p>
+
+		<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+			<div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs dark:border-white/10 dark:bg-gray-900/90">
+				<div class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+					Bình Gas Gia Dụng 12KG — {province}
+				</div>
+				<div class="mt-2 flex items-baseline gap-2">
+					<span class="text-3xl font-black text-gray-900 dark:text-white">{p12} đ</span>
+					{diff12 !== 0 && (
+						<span class={`rounded-full px-2 py-0.5 text-xs font-bold ${diff12 > 0 ? "bg-emerald-500/10 text-emerald-600" : "bg-rose-500/10 text-rose-600"}`}>
+							{diff12 > 0 ? "▲ +" : "▼ "}{diff12.toLocaleString("vi-VN")}
+						</span>
+					)}
+				</div>
+				<p class="mt-1 text-xs text-gray-400">Đơn vị: VNĐ/bình • Cập nhật {dateLabel}</p>
+			</div>
+
+			<div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs dark:border-white/10 dark:bg-gray-900/90">
+				<div class="text-xs font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">
+					Bình Gas Công Nghiệp 45KG — {province}
+				</div>
+				<div class="mt-2 flex items-baseline gap-2">
+					<span class="text-3xl font-black text-gray-900 dark:text-white">{p45} đ</span>
+				</div>
+				<p class="mt-1 text-xs text-gray-400">Đơn vị: VNĐ/bình • Cập nhật {dateLabel}</p>
+			</div>
+		</div>
+
+		<div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs dark:border-white/10 dark:bg-gray-900/90">
+			<h2 class="mb-3 text-base font-bold text-gray-900 dark:text-white">
+				Biểu đồ Giá Gas 12kg tại {province} (30 ngày gần nhất)
+			</h2>
+			<Chart id="gas-province-chart" series={chart.series} categories={chart.categories} />
+		</div>
+
+		<FaqSection title={`Câu hỏi thường gặp về Giá Gas ${province}`} faqs={faqs} />
+
+		<section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs dark:border-white/10 dark:bg-gray-900/90">
+			<div class="mb-3 flex items-center justify-between">
+				<h2 class="text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+					Xem giá Gas các tỉnh thành khác
+				</h2>
+				<a href="/gas/" class="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+					Bảng tổng hợp 34 tỉnh →
+				</a>
+			</div>
+			<div class="flex flex-wrap gap-2">
+				{allProvinces.map((p: any) => (
+					<a
+						href={`/gas/${p.slug}/`}
+						class={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+							p.title === province
+								? "bg-indigo-600 text-white"
+								: "bg-gray-100 text-gray-700 hover:bg-indigo-50 hover:text-indigo-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-indigo-950/60"
+						}`}
+					>
+						{p.title}
+					</a>
+				))}
+			</div>
+		</section>
+	</div>
+</Layout>

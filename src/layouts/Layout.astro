@@ -17,6 +17,7 @@ interface Props {
 	showHeader?: boolean;
 	publishedTime?: string;
 	faqs?: { question: string; answer: string }[];
+	breadcrumbs?: { name: string; url: string }[];
 }
 
 const {
@@ -28,6 +29,7 @@ const {
 	showHeader = true,
 	publishedTime,
 	faqs = [],
+	breadcrumbs,
 } = Astro.props;
 const currentLocale = (Astro.currentLocale || "vi") as keyof typeof languages;
 const t = useTranslations(currentLocale);
@@ -115,20 +117,27 @@ const schemaOrg = {
     {
       "@type": "BreadcrumbList",
       "@id": `${canonicalURL}#breadcrumb`,
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": t("nav.dashboard"),
-          "item": siteUrl
-        },
-        ...(!isDashboard ? [{
-          "@type": "ListItem",
-          "position": 2,
-          "name": displayTitle,
-          "item": canonicalURL
-        }] : [])
-      ]
+      "itemListElement": breadcrumbs && breadcrumbs.length > 0
+        ? breadcrumbs.map((b, idx) => ({
+            "@type": "ListItem",
+            "position": idx + 1,
+            "name": b.name,
+            "item": b.url.startsWith("http") ? b.url : new URL(b.url, siteUrl).href
+          }))
+        : [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": t("nav.dashboard"),
+              "item": siteUrl
+            },
+            ...(!isDashboard ? [{
+              "@type": "ListItem",
+              "position": 2,
+              "name": displayTitle,
+              "item": canonicalURL
+            }] : [])
+          ]
     },
     ...(type === "article" ? [{
       "@type": "NewsArticle",
@@ -555,6 +564,7 @@ const schemaOrg = {
 						<a href={getLocalizedPath("/about/", currentLocale)} class="hover:text-indigo-600 dark:hover:text-indigo-400">{t("footer.about")}</a>
 						<a href={getLocalizedPath("/disclaimer/", currentLocale)} class="hover:text-indigo-600 dark:hover:text-indigo-400">{t("footer.disclaimer")}</a>
 						<a href={getLocalizedPath("/privacy/", currentLocale)} class="hover:text-indigo-600 dark:hover:text-indigo-400">{t("footer.privacy")}</a>
+						<a href="/embed/" class="hover:text-indigo-600 dark:hover:text-indigo-400">{currentLocale === "en" ? "Embed Widget" : "Nhúng Bảng Giá"}</a>
 						<a href="/rss.xml" class="hover:text-indigo-600 dark:hover:text-indigo-400">RSS Feed</a>
 						<a href="/api/latest.json" class="hover:text-indigo-600 dark:hover:text-indigo-400">JSON API</a>
 						<a href="/llms.txt" class="hover:text-indigo-600 dark:hover:text-indigo-400">llms.txt</a>

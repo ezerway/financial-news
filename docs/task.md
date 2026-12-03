@@ -154,5 +154,10 @@
   - [x] Create `src/libs/seoHelper.ts` generating dynamic QDF `<title>`/`<meta description>` (with live date + prices), daily market summaries, and localized FAQs for `/gold/`, `/oil/`, `/gas/`, `/electric/` (VI & EN).
   - [x] Build `src/components/FaqSection.astro` and emit Schema.org `FAQPage` JSON-LD in `Layout.astro` `@graph`.
   - [x] Create E-E-A-T trust pages (`/about/`, `/disclaimer/`, `/privacy/` + `/en/` counterparts) and link them in `Layout.astro` footer.
+- [x] SEO Top 1 — Phases B, C & D (Programmatic SEO, Real-Time Indexing, CWV & Embed Backlink Magnet):
+  - [x] Fix `public/images/og-cover.png` card widths & text centering for zero text overflow.
+  - [x] Phase B: Create `src/libs/slugHelper.ts` and programmatic landing pages for 34 Gas provinces (`/gas/[slug]/`), 20 Gold types (`/gold/[slug]/`), and 6 Petrolimex fuels (`/oil/[slug]/`) with internal directory links, dedicated 30-day charts, FAQs, and 3-level `BreadcrumbList` JSON-LD (89 total static pages built in ~2.4s).
+  - [x] Phase C: Add `<lastmod>` to `@astrojs/sitemap`, IndexNow key & post-deploy submission (`scripts/ping-indexnow.mjs`), Related News block in `NewsDetailView.astro`, and `triggerFinancialNewsRebuild` (`repository_dispatch`) in `news-financial-tool/src/services/website-sync.ts`.
+  - [x] Phase D: Convert `Chart.astro` to dynamic lazy-loaded Highcharts via `IntersectionObserver` (`rootMargin: 200px`) for near-0ms TBT, and build `/embed/` free price widget copy page (backlink magnet) linked in footer.
 - [x] Implement percentage change indicators (+/- %) comparing current day prices to previous day.
 - [ ] Enhance mobile table horizontal scrolling and accessibility.

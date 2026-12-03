@@ -20,6 +20,11 @@ const { article } = Astro.props;
 	type="article"
 	showHeader={false}
 	publishedTime={article.published_at}
+	breadcrumbs={[
+		{ name: "Bảng điều khiển", url: "/" },
+		{ name: "Tin Tức", url: "/news/" },
+		{ name: article.title, url: `/news/${article.slug}/` },
+	]}
 >
 	<NewsDetailView article={article} locale="vi" />
 </Layout>

@@ -85,6 +85,17 @@ if (article.related_commodity === "gold") {
 }
 
 const socialEntries = Object.entries(article.social_links || {}).filter(([, url]) => Boolean(url));
+
+// Load up to 3 related news articles for internal linking & session depth
+let relatedArticles: any[] = [];
+try {
+	const allNews = await getCollection("news");
+	relatedArticles = allNews
+		.map((e) => e.data)
+		.filter((a) => a.slug !== article.slug)
+		.sort((a, b) => (b.published_at > a.published_at ? 1 : -1))
+		.slice(0, 3);
+} catch {}
 const socialLabelMap: Record<string, string> = {
 	facebook: "Facebook Post",
 	fb_reel: "Facebook Reels",
@@ -222,5 +233,34 @@ const socialLabelMap: Record<string, string> = {
 				))}
 			</ul>
 		</div>
+	)}
+
+	<!-- Related News Articles -->
+	{relatedArticles.length > 0 && (
+		<section class="rounded-2xl border border-gray-200 bg-white p-6 dark:border-white/10 dark:bg-gray-900/90">
+			<div class="mb-4 flex items-center justify-between">
+				<h2 class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+					{locale === "en" ? "Related Financial Briefings" : "Tin Tức Tài Chính Liên Quan"}
+				</h2>
+				<a href={backHref} class="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+					{locale === "en" ? "View all →" : "Xem tất cả →"}
+				</a>
+			</div>
+			<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+				{relatedArticles.map((rel) => (
+					<a
+						href={getLocalizedPath(`/news/${rel.slug}/`, locale)}
+						class="rounded-xl border border-gray-100 bg-gray-50/60 p-3.5 transition hover:border-indigo-300 dark:border-white/10 dark:bg-gray-800/60"
+					>
+						<div class="text-[10px] font-semibold uppercase text-indigo-600 dark:text-indigo-400">
+							{rel.geo} • {rel.category || "finance"}
+						</div>
+						<div class="mt-1 line-clamp-2 text-sm font-bold text-gray-900 dark:text-white">
+							{rel.title}
+						</div>
+					</a>
+				))}
+			</div>
+		</section>
 	)}
 </article>

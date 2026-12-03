@@ -11,6 +11,7 @@ import {
     attachComparison,
 } from "@libs/commonTransformer";
 import { buildOilSeo } from "@libs/seoHelper";
+import { toSeoSlug } from "@libs/slugHelper";
 import Chart from "@components/Chart.astro";
 import { useTranslations } from "@/i18n/ui";
 
@@ -87,4 +88,19 @@ const chart = toChart(items, "title", "zone1_price", 30, [
         </CalendarTable>
     </div>
     <FaqSection title="Câu hỏi thường gặp về Giá Xăng Dầu" faqs={seo.faqs} />
+    <section class="mt-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-xs dark:border-white/10 dark:bg-gray-900/90">
+        <h2 class="mb-3 text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+            Xem chi tiết theo từng loại Xăng Dầu Petrolimex
+        </h2>
+        <div class="flex flex-wrap gap-2">
+            {(items.at(-1)?.data || []).map((r: any) => (
+                <a
+                    href={`/oil/${toSeoSlug(r.title)}/`}
+                    class="rounded-lg bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 transition hover:bg-blue-50 hover:text-blue-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-blue-950/60"
+                >
+                    Giá {r.title}
+                </a>
+            ))}
+        </div>
+    </section>
 </Layout>

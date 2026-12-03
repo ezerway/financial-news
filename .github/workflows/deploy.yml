@@ -53,3 +53,7 @@ jobs:
           remote_host: ${{ secrets.VPS_HOST }}
           remote_user: ${{ secrets.SSH_USERNAME }}
           remote_key: ${{ secrets.SSH_PRIVATE_KEY }}
+      # 5. Notify IndexNow (Bing, DuckDuckGo, ChatGPT Search, Perplexity)
+      - name: Submit URLs to IndexNow
+        run: node scripts/ping-indexnow.mjs
+        continue-on-error: true

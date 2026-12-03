@@ -224,6 +224,10 @@ To eliminate Astro SSG out-of-memory errors (`Exit Code 134`) and oversized stat
   - `src/libs/seoHelper.ts` injects live date + latest commodity prices into `<title>`, `<meta description>`, and above-the-fold daily market summary cards.
   - `src/components/FaqSection.astro` + unified `FAQPage` JSON-LD in `Layout.astro` targets People Also Ask & AI Overviews.
   - Bilingual E-E-A-T trust pages (`/about/`, `/disclaimer/`, `/privacy/`) linked globally in footer.
+- **SEO Top 1 — Phases B, C & D (Programmatic SEO, IndexNow, CWV & Embed)**:
+  - Programmatic routes `/gas/[slug]/` (34 provinces), `/gold/[slug]/` (20 types), `/oil/[slug]/` (6 fuels) with 3-level `BreadcrumbList` JSON-LD and 1-hop directory links from category pages.
+  - Sitemap `<lastmod>` + post-deploy IndexNow submission (`scripts/ping-indexnow.mjs`) + debounced GitHub `repository_dispatch` webhook from `news-financial-tool/src/services/website-sync.ts`.
+  - Dynamic lazy-loaded Highcharts (`IntersectionObserver`) in `Chart.astro` and free `/embed/` iframe backlink generator page.
 
 
 
