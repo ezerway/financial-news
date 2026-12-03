@@ -1,0 +1,25 @@
+---
+import Layout from "@layouts/Layout.astro";
+import NewsDetailView from "@components/NewsDetailView.astro";
+import { getCollection } from "astro:content";
+
+export async function getStaticPaths() {
+	const entries = await getCollection("news");
+	return entries.map((entry) => ({
+		params: { slug: entry.data.slug },
+		props: { article: entry.data },
+	}));
+}
+
+const { article } = Astro.props;
+---
+
+<Layout
+	title={`${article.title} - Financial News`}
+	description={article.summary}
+	type="article"
+	showHeader={false}
+	publishedTime={article.published_at}
+>
+	<NewsDetailView article={article} locale="vi" />
+</Layout>

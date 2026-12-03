@@ -1,0 +1,11 @@
+---
+import Layout from "@layouts/Layout.astro";
+import NewsListView from "@components/NewsListView.astro";
+import { useTranslations } from "@/i18n/ui";
+
+const t = useTranslations("en");
+---
+
+<Layout title={t("title.news")} description={t("desc.news")}>
+	<NewsListView locale="en" />
+</Layout>

@@ -126,7 +126,13 @@
   - [x] Create `scripts/build-archives.mjs` (`prebuild`/`predev`) generating monthly static JSON archives in `public/data/{model}/{YYYY-MM}.json` (gitignored, copied to `dist/data/`).
   - [x] Create `src/libs/databaseMeta.ts` (`getAllAvailableDates`) for O(N) directory-only date indexing without JSON parsing.
   - [x] Upgrade `src/components/CalendarTable.astro` to pre-render only the latest date in SSR HTML and lazy-fetch older months from `/data/{model}/{YYYY-MM}.json` with in-memory caching.
-- [ ] Add RSS / Atom feed generator for daily gold and fuel price updates.
+- [x] Add RSS / Atom feed generator for daily gold and fuel price updates (`/rss.xml`).
+- [x] Phase 1 Website & `news-financial-tool` Integration (`/news/` SEO Content Engine):
+  - [x] Expose public read-only editorial feed `GET /api/public/feed` in `news-financial-tool` (whitelisted in `src/proxy.ts`, optional `PUBLIC_FEED_API_KEY`).
+  - [x] Create `scripts/sync-news.mjs` (`sync-news` / `prebuild`) syncing published articles into `./databases/YYYY-MM-DD/news/{id}.json`.
+  - [x] Add windowed `news` collection in `src/content.config.ts` and localized `nav.news` / `news.*` translations in `src/i18n/ui.ts`.
+  - [x] Build `/news/`, `/en/news/`, `/news/[slug]/`, `/en/news/[slug]/` with `NewsListView.astro` (client filter pills) and `NewsDetailView.astro` (related live commodity prices, `/go/`-wrapped verified sources, social links).
+  - [x] Inject Schema.org `NewsArticle` JSON-LD and `<link rel="alternate" type="application/rss+xml" href="/rss.xml">` in `Layout.astro`, update `llms.txt`, and add `repository_dispatch` (`news-updated`) trigger in `.github/workflows/deploy.yml`.
 - [ ] Implement automated data scraper cron script to write daily folders into `./databases/YYYY-MM-DD/`.
 - [ ] Add export tools (CSV / Excel export) on `CalendarTable` component.
 - [x] Implement percentage change indicators (+/- %) comparing current day prices to previous day.

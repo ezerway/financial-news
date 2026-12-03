@@ -5,6 +5,9 @@ on:
   # Using a different branch name? Replace `main` with your branch’s name
   push:
     branches: [ main ]
+  # Allows news-financial-tool to trigger a rebuild whenever new articles publish
+  repository_dispatch:
+    types: [ news-updated ]
   # Allows you to run this workflow manually from the Actions tab on GitHub.
   workflow_dispatch:
 
@@ -15,6 +18,8 @@ jobs:
     env:
       NODE_OPTIONS: '--max-old-space-size=6144'
       ASTRO_TELEMETRY_DISABLED: '1'
+      NEWS_TOOL_FEED_URL: ${{ secrets.NEWS_TOOL_FEED_URL }}
+      NEWS_TOOL_API_KEY: ${{ secrets.NEWS_TOOL_API_KEY }}
     steps:
       - name: Checkout your repository using git
         uses: actions/checkout@v6

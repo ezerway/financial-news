@@ -7,10 +7,11 @@
   },
   "packageManager": "pnpm@11.2.2",
   "scripts": {
+    "sync-news": "node scripts/sync-news.mjs",
     "archives": "node scripts/build-archives.mjs",
     "predev": "node scripts/build-archives.mjs",
     "dev": "astro dev",
-    "prebuild": "node scripts/build-archives.mjs",
+    "prebuild": "node scripts/sync-news.mjs && node scripts/build-archives.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro"

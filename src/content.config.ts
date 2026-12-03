@@ -111,4 +111,83 @@ const gas = defineCollection({
     ),
 });
 
-export const collections = { gold, oil, gas };
+/**
+ * Windowed News Loader:
+ * Loads up to `maxArticles` individual news article JSON files from ./databases/YYYY-MM-DD/news/*.json
+ * synced from news-financial-tool.
+ */
+function windowedNewsLoader(maxArticles: number): Loader {
+    return {
+        name: 'windowed-news-loader',
+        async load({ store, parseData, logger }) {
+            store.clear();
+
+            if (!fs.existsSync(DATABASES_DIR)) return;
+
+            const dateFolders = fs
+                .readdirSync(DATABASES_DIR, { withFileTypes: true })
+                .filter((entry) => entry.isDirectory() && DATE_DIR_REGEX.test(entry.name))
+                .map((entry) => entry.name)
+                .sort()
+                .reverse(); // Newest dates first
+
+            let loaded = 0;
+            for (const date of dateFolders) {
+                if (loaded >= maxArticles) break;
+                const newsDir = path.join(DATABASES_DIR, date, 'news');
+                if (!fs.existsSync(newsDir)) continue;
+
+                const files = fs
+                    .readdirSync(newsDir)
+                    .filter((f) => f.endsWith('.json'))
+                    .sort()
+                    .reverse();
+
+                for (const file of files) {
+                    if (loaded >= maxArticles) break;
+                    const fullPath = path.join(newsDir, file);
+                    try {
+                        const raw = JSON.parse(fs.readFileSync(fullPath, 'utf8'));
+                        const id = raw.slug || `${date}-${file.replace(/\.json$/i, '')}`;
+                        const data = await parseData({ id, data: raw });
+                        store.set({ id, data });
+                        loaded++;
+                    } catch (err) {
+                        logger.warn(`Failed to load news ${fullPath}: ${(err as Error).message}`);
+                    }
+                }
+            }
+
+            logger.info(`Loaded ${loaded} news articles`);
+        },
+    };
+}
+
+const news = defineCollection({
+    loader: windowedNewsLoader(200),
+    schema: z.object({
+        id: z.string(),
+        slug: z.string(),
+        title: z.string(),
+        summary: z.string(),
+        content: z.string(),
+        geo: z.string().default('VN'),
+        language: z.enum(['vi', 'en']).default('vi'),
+        category: z.string().default('finance'),
+        approx_traffic: z.string().nullable().optional(),
+        related_commodity: z.enum(['gold', 'oil', 'gas', 'electric']).nullable().optional(),
+        sources: z
+            .array(
+                z.object({
+                    title: z.string(),
+                    url: z.string(),
+                    source: z.string().optional(),
+                })
+            )
+            .default([]),
+        social_links: z.record(z.string(), z.string()).default({}),
+        published_at: z.string(),
+    }),
+});
+
+export const collections = { gold, oil, gas, news };

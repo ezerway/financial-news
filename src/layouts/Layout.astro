@@ -15,6 +15,7 @@ interface Props {
 	type?: "website" | "article";
 	noindex?: boolean;
 	showHeader?: boolean;
+	publishedTime?: string;
 }
 
 const {
@@ -24,12 +25,13 @@ const {
 	type = "website",
 	noindex = false,
 	showHeader = true,
+	publishedTime,
 } = Astro.props;
 const currentLocale = (Astro.currentLocale || "vi") as keyof typeof languages;
 const t = useTranslations(currentLocale);
 
 const currentPathname =
-	Astro.url.pathname.split("/").filter(Boolean).filter((p) => p !== "en").pop() || "";
+	Astro.url.pathname.split("/").filter(Boolean).filter((p) => p !== "en")[0] || "";
 const isDashboard = currentPathname === "";
 
 const pageTitleKey = `title.${currentPathname || "dashboard"}` as UIKey;
@@ -125,7 +127,21 @@ const schemaOrg = {
           "item": canonicalURL
         }] : [])
       ]
-    }
+    },
+    ...(type === "article" ? [{
+      "@type": "NewsArticle",
+      "@id": `${canonicalURL}#article`,
+      "headline": displayTitle,
+      "description": displayDescription,
+      "url": canonicalURL,
+      "image": [imageUrl],
+      "datePublished": publishedTime || new Date().toISOString(),
+      "dateModified": publishedTime || new Date().toISOString(),
+      "inLanguage": currentLocale,
+      "author": { "@id": `${siteUrl}/#organization` },
+      "publisher": { "@id": `${siteUrl}/#organization` },
+      "mainEntityOfPage": { "@type": "WebPage", "@id": canonicalURL }
+    }] : [])
   ]
 };
 ---
@@ -152,6 +168,7 @@ const schemaOrg = {
 		<!-- AI & LLM Discovery Links -->
 		<link rel="help" type="text/markdown" href="/llms.txt" />
 		<link rel="alternate" type="text/markdown" href="/llms-full.txt" title="Full Text Data Snapshot for AI Agents" />
+		<link rel="alternate" type="application/rss+xml" title="Financial News RSS Feed" href="/rss.xml" />
 		<meta name="ai-content-declaration" content="official financial data snapshots" />
 
 		<!-- Hreflang Tags -->

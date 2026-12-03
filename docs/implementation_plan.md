@@ -193,6 +193,20 @@ To eliminate Astro SSG out-of-memory errors (`Exit Code 134`) and oversized stat
   - SSR pre-renders only the latest date's `<Table>` for instant FCP and SEO indexing.
   - Clicking any historical date on the calendar lazy-fetches `/data/{model}/{YYYY-MM}.json`, caches the month in memory (`Map`), and renders the table dynamically with identical formatting and diff badges.
 
+---
+
+## 10. Editorial News Integration (`news-financial-tool` ↔ `financial-news`)
+
+- **Public Feed API (`news-financial-tool/src/app/api/public/feed/route.ts`)**:
+  - Read-only CORS-enabled endpoint whitelisted in `src/proxy.ts` (optional `PUBLIC_FEED_API_KEY` protection).
+  - Returns sanitized published posts joined with trend metadata (`category`, `approx_traffic`, `sources`) and published social channel URLs (`facebook`, `fb_reel`, `tiktok`, `youtube`, `zalo`), plus auto-detected `related_commodity`.
+- **Automated Sync (`scripts/sync-news.mjs` & `.github/workflows/deploy.yml`)**:
+  - Pulls articles from `NEWS_TOOL_FEED_URL` (with optional `NEWS_TOOL_API_KEY`) into `./databases/YYYY-MM-DD/news/{id}.json` during `prebuild`.
+  - Supports GitHub Actions `repository_dispatch` (`types: [news-updated]`) for near-real-time rebuilds when new articles publish.
+- **SEO & Discovery**:
+  - Static routes `/news/`, `/en/news/`, `/news/[slug]/`, `/en/news/[slug]/` with Schema.org `NewsArticle` JSON-LD, `/rss.xml` RSS 2.0 feed, and `/llms.txt` discovery links.
+  - Detail pages automatically cross-link live commodity prices (`gold`, `oil`, `gas`) and route external references through `/go/?to=...`.
+
 
 
 
