@@ -16,9 +16,20 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      changefreq: 'daily',
-      lastmod: new Date(),
-      filter: (page) => !page.includes('/go/')
+      filter: (page) =>
+        !page.includes('/go/') &&
+        !page.includes('/widget/') &&
+        !page.includes('/404'),
+      serialize(item) {
+        const isStaticInfo = /\/(about|disclaimer|privacy|embed)\/$/.test(item.url);
+        if (isStaticInfo) {
+          item.changefreq = 'monthly';
+        } else {
+          item.changefreq = 'daily';
+          item.lastmod = new Date().toISOString();
+        }
+        return item;
+      }
     })
   ],
   vite: {

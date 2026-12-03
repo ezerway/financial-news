@@ -228,6 +228,10 @@ To eliminate Astro SSG out-of-memory errors (`Exit Code 134`) and oversized stat
   - Programmatic routes `/gas/[slug]/` (34 provinces), `/gold/[slug]/` (20 types), `/oil/[slug]/` (6 fuels) with 3-level `BreadcrumbList` JSON-LD and 1-hop directory links from category pages.
   - Sitemap `<lastmod>` + post-deploy IndexNow submission (`scripts/ping-indexnow.mjs`) + debounced GitHub `repository_dispatch` webhook from `news-financial-tool/src/services/website-sync.ts`.
   - Dynamic lazy-loaded Highcharts (`IntersectionObserver`) in `Chart.astro` and free `/embed/` iframe backlink generator page.
+- **Technical SEO & GEO (`llms.txt`) Hardening**:
+  - `Layout.astro` supports `hasEnVersion`, `enFallbackPath`, `heading`, and conditional `includeDatasetSchema` (emitting `Dataset`/`DataFeed` JSON-LD only on data routes, preventing 404 `hreflang="en"` links on VI-only programmatic/embed/news pages, and fixing EN `BreadcrumbList` root URLs).
+  - `BlankLayout.astro` emits `noindex, nofollow` with resolved titles; `astro.config.mjs` excludes `/go/`, `/widget/`, and `/404` from sitemap and sets `monthly` `changefreq` for static policy pages; `robots.txt.ts` disallows `/go/` and `/en/go/` across every AI crawler block.
+  - Added custom branded `src/pages/404.astro` (`noindex={true}`), language-filtered `/news/[slug]/` vs `/en/news/[slug]/`, and upgraded `/llms.txt` & `/llms-full.txt` (corrected Gold unit to Thousand VND/mace, added day-before diffs, EVN 6-tier tariff table, and latest news briefings).
 
 
 

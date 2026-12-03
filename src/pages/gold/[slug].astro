@@ -44,17 +44,21 @@ const spreadStr = spreadNum.toLocaleString("vi-VN");
 
 const chart = toChart(allItems, "masp", "giaban", 30, [row.masp]);
 
-const pageTitle = `Giá Vàng ${row.tensp} (${row.masp}) Hôm Nay ${dateLabel}: Mua ${buyStr} - Bán ${sellStr} | Financial News`;
-const pageDesc = `Bảng giá vàng ${row.tensp} (${row.masp}) hôm nay ${dateLabel}: Giá mua vào ${buyStr}, giá bán ra ${sellStr}, chênh lệch ${spreadStr} (nghìn đ/chỉ). Biểu đồ 30 ngày & công cụ quy đổi.`;
+const rawName = String(row.tensp || row.masp || "").trim();
+const goldLabel = /^vàng\b/i.test(rawName) ? rawName : `Vàng ${rawName}`;
+
+const pageTitle = `Giá ${goldLabel} (${row.masp}) Hôm Nay ${dateLabel}: ${sellStr} | Financial News`;
+const pageHeading = `Giá ${goldLabel} (${row.masp}) Hôm Nay ${dateLabel}`;
+const pageDesc = `Bảng giá ${goldLabel} (${row.masp}) hôm nay ${dateLabel}: Mua vào ${buyStr}, bán ra ${sellStr}, chênh lệch ${spreadStr} (nghìn đ/chỉ). Biểu đồ 30 ngày & công cụ quy đổi.`;
 
 const faqs = [
 	{
-		question: `Giá vàng ${row.tensp} (${row.masp}) hôm nay ${dateLabel} bao nhiêu?`,
-		answer: `Ngày ${dateLabel}, vàng ${row.tensp} (${row.masp}) niêm yết mua vào ${buyStr} và bán ra ${sellStr} nghìn đồng/chỉ (chênh lệch ${spreadStr} nghìn đồng/chỉ).`,
+		question: `Giá ${goldLabel} (${row.masp}) hôm nay ${dateLabel} bao nhiêu?`,
+		answer: `Ngày ${dateLabel}, ${goldLabel} (${row.masp}) niêm yết mua vào ${buyStr} và bán ra ${sellStr} nghìn đồng/chỉ (chênh lệch ${spreadStr} nghìn đồng/chỉ).`,
 	},
 	{
 		question: `1 lượng vàng ${row.masp} hôm nay quy đổi ra bao nhiêu tiền?`,
-		answer: `Với giá bán ra ${sellStr} nghìn đồng/chỉ, 1 lượng (10 chỉ) vàng ${row.tensp} tương đương ${(sellNum * 10000).toLocaleString("vi-VN")} VNĐ.`,
+		answer: `Với giá bán ra ${sellStr} nghìn đồng/chỉ, 1 lượng (10 chỉ) ${goldLabel} tương đương ${(sellNum * 10000).toLocaleString("vi-VN")} VNĐ.`,
 	},
 ];
 
@@ -65,7 +69,15 @@ const breadcrumbs = [
 ];
 ---
 
-<Layout title={pageTitle} description={pageDesc} faqs={faqs} breadcrumbs={breadcrumbs}>
+<Layout
+	title={pageTitle}
+	heading={pageHeading}
+	description={pageDesc}
+	faqs={faqs}
+	breadcrumbs={breadcrumbs}
+	hasEnVersion={false}
+	enFallbackPath="/en/gold/"
+>
 	<div class="space-y-6">
 		<nav class="text-xs font-medium text-gray-500 dark:text-gray-400">
 			<a href="/" class="hover:text-indigo-600">Trang chủ</a>

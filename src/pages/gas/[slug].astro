@@ -45,6 +45,7 @@ const diff12 = typeof row.type_1_price_diff === "number" ? row.type_1_price_diff
 const chart = toChart(allItems, "title", "type_1_price", 30, [province]);
 
 const pageTitle = `Giá Gas ${province} Hôm Nay ${dateLabel}: Bình 12kg ${p12}đ, 45kg ${p45}đ | Financial News`;
+const pageHeading = `Giá Gas ${province} Hôm Nay ${dateLabel}`;
 const pageDesc = `Cập nhật bảng giá gas tại ${province} hôm nay ${dateLabel}: Bình gas dân dụng 12kg giá ${p12}đ, bình gas công nghiệp 45kg giá ${p45}đ. Biểu đồ biến động 30 ngày mới nhất.`;
 
 const faqs = [
@@ -65,7 +66,15 @@ const breadcrumbs = [
 ];
 ---
 
-<Layout title={pageTitle} description={pageDesc} faqs={faqs} breadcrumbs={breadcrumbs}>
+<Layout
+	title={pageTitle}
+	heading={pageHeading}
+	description={pageDesc}
+	faqs={faqs}
+	breadcrumbs={breadcrumbs}
+	hasEnVersion={false}
+	enFallbackPath="/en/gas/"
+>
 	<div class="space-y-6">
 		<nav class="text-xs font-medium text-gray-500 dark:text-gray-400">
 			<a href="/" class="hover:text-indigo-600">Trang chủ</a>

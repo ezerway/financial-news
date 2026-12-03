@@ -5,6 +5,8 @@ import Layout from "@layouts/Layout.astro";
 <Layout
 	title="Nhúng Bảng Giá Vàng & Xăng Dầu Miễn Phí (Embed Widget) - Financial News"
 	description="Mã nhúng iframe miễn phí bảng giá vàng SJC, giá xăng dầu Petrolimex và giá gas cập nhật tự động hàng ngày cho website, blog và diễn đàn."
+	hasEnVersion={false}
+	enFallbackPath="/en/"
 >
 	<div class="mx-auto max-w-4xl space-y-8">
 		<div class="rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 shadow-xs dark:border-white/10 dark:bg-gray-900/90">
@@ -47,21 +49,21 @@ import Layout from "@layouts/Layout.astro";
 			</div>
 		</div>
 	</div>
-</Layout>
 
-<script is:inline>
-(function() {
-	document.querySelectorAll('[data-copy-target]').forEach(function(btn) {
-		btn.addEventListener('click', function() {
-			const id = btn.getAttribute('data-copy-target');
-			const el = id ? document.getElementById(id) : null;
-			if (!el) return;
-			navigator.clipboard?.writeText(el.textContent || '').then(function() {
-				const orig = btn.textContent;
-				btn.textContent = 'Đã sao chép ✓';
-				setTimeout(function() { btn.textContent = orig; }, 1800);
+	<script is:inline>
+	(function() {
+		document.querySelectorAll('[data-copy-target]').forEach(function(btn) {
+			btn.addEventListener('click', function() {
+				const id = btn.getAttribute('data-copy-target');
+				const el = id ? document.getElementById(id) : null;
+				if (!el) return;
+				navigator.clipboard?.writeText(el.textContent || '').then(function() {
+					const orig = btn.textContent;
+					btn.textContent = 'Đã sao chép ✓';
+					setTimeout(function() { btn.textContent = orig; }, 1800);
+				});
 			});
 		});
-	});
-})();
-</script>
+	})();
+	</script>
+</Layout>

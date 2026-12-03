@@ -1,0 +1,58 @@
+---
+import Layout from "@layouts/Layout.astro";
+---
+
+<Layout
+	title="404 - Không tìm thấy trang | Financial News"
+	heading="404 — Không tìm thấy trang"
+	description="Trang bạn đang tìm kiếm không tồn tại hoặc đã được di chuyển. Tra cứu bảng giá vàng, xăng dầu, gas và giá điện mới nhất tại Financial News."
+	noindex={true}
+	hasEnVersion={false}
+>
+	<div class="mx-auto my-auto max-w-xl py-8 text-center">
+		<div class="rounded-3xl border border-gray-200 bg-white p-8 shadow-xs dark:border-white/10 dark:bg-gray-900/90">
+			<p class="text-5xl font-black text-indigo-600 dark:text-indigo-400">404</p>
+			<p class="mt-3 text-base text-gray-600 dark:text-gray-300">
+				Đường dẫn bạn truy cập không tồn tại hoặc đã thay đổi. Vui lòng chọn một trong các mục dữ liệu mới nhất bên dưới:
+			</p>
+			<div class="mt-6 flex flex-wrap justify-center gap-2.5">
+				<a
+					href="/"
+					class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500"
+				>
+					Bảng điều khiển
+				</a>
+				<a
+					href="/gold/"
+					class="rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-amber-300 hover:text-amber-700 dark:border-white/10 dark:bg-gray-800 dark:text-gray-200"
+				>
+					Giá Vàng
+				</a>
+				<a
+					href="/oil/"
+					class="rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-blue-300 hover:text-blue-700 dark:border-white/10 dark:bg-gray-800 dark:text-gray-200"
+				>
+					Giá Xăng Dầu
+				</a>
+				<a
+					href="/gas/"
+					class="rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-emerald-300 hover:text-emerald-700 dark:border-white/10 dark:bg-gray-800 dark:text-gray-200"
+				>
+					Giá Gas
+				</a>
+				<a
+					href="/electric/"
+					class="rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-indigo-300 hover:text-indigo-700 dark:border-white/10 dark:bg-gray-800 dark:text-gray-200"
+				>
+					Giá Điện
+				</a>
+				<a
+					href="/news/"
+					class="rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-indigo-300 hover:text-indigo-700 dark:border-white/10 dark:bg-gray-800 dark:text-gray-200"
+				>
+					Tin Tức
+				</a>
+			</div>
+		</div>
+	</div>
+</Layout>

@@ -45,6 +45,7 @@ const zDiff = Math.max(0, Number(row.zone2_price || 0) - Number(row.zone1_price 
 const chart = toChart(allItems, "title", "zone1_price", 30, [row.title]);
 
 const pageTitle = `Giá ${row.title} Hôm Nay ${dateLabel}: Vùng 1 ${z1}đ, Vùng 2 ${z2}đ | Financial News`;
+const pageHeading = `Giá ${row.title} Hôm Nay ${dateLabel}`;
 const pageDesc = `Cập nhật giá ${row.title} Petrolimex hôm nay ${dateLabel}: Giá Vùng 1 ${z1}đ/lít, Giá Vùng 2 ${z2}đ/lít (chênh lệch ${zDiff}đ). Biểu đồ 30 ngày & tính tiền đổ xăng.`;
 
 const faqs = [
@@ -65,7 +66,15 @@ const breadcrumbs = [
 ];
 ---
 
-<Layout title={pageTitle} description={pageDesc} faqs={faqs} breadcrumbs={breadcrumbs}>
+<Layout
+	title={pageTitle}
+	heading={pageHeading}
+	description={pageDesc}
+	faqs={faqs}
+	breadcrumbs={breadcrumbs}
+	hasEnVersion={false}
+	enFallbackPath="/en/oil/"
+>
 	<div class="space-y-6">
 		<nav class="text-xs font-medium text-gray-500 dark:text-gray-400">
 			<a href="/" class="hover:text-indigo-600">Trang chủ</a>

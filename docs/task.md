@@ -159,5 +159,11 @@
   - [x] Phase B: Create `src/libs/slugHelper.ts` and programmatic landing pages for 34 Gas provinces (`/gas/[slug]/`), 20 Gold types (`/gold/[slug]/`), and 6 Petrolimex fuels (`/oil/[slug]/`) with internal directory links, dedicated 30-day charts, FAQs, and 3-level `BreadcrumbList` JSON-LD (89 total static pages built in ~2.4s).
   - [x] Phase C: Add `<lastmod>` to `@astrojs/sitemap`, IndexNow key & post-deploy submission (`scripts/ping-indexnow.mjs`), Related News block in `NewsDetailView.astro`, and `triggerFinancialNewsRebuild` (`repository_dispatch`) in `news-financial-tool/src/services/website-sync.ts`.
   - [x] Phase D: Convert `Chart.astro` to dynamic lazy-loaded Highcharts via `IntersectionObserver` (`rootMargin: 200px`) for near-0ms TBT, and build `/embed/` free price widget copy page (backlink magnet) linked in footer.
+- [x] Technical SEO Audit & `llms.txt` / `llms-full.txt` Hardening:
+  - [x] Fix broken `hreflang="en"` and 404 EN switcher links on 61 VI-only pages (`/gold/[slug]/`, `/oil/[slug]/`, `/gas/[slug]/`, `/embed/`) via `hasEnVersion` + `enFallbackPath` in `Layout.astro`.
+  - [x] Add `noindex, nofollow` and resolved titles to `BlankLayout.astro`, and exclude `/widget/` & `/404` from `@astrojs/sitemap` with per-route `changefreq` (`daily` vs `monthly`).
+  - [x] Add `Disallow: /go/` and `Disallow: /en/go/` across all AI crawler blocks in `robots.txt.ts`.
+  - [x] Fix duplicate `"Giá Vàng Vàng..."` titles/FAQs in `/gold/[slug]/`, clean `<h1>` (without brand suffix), restrict `Dataset`/`DataFeed` JSON-LD to data routes, fix EN `BreadcrumbList` root URL, remove placeholder `#` profile menu links, move `<script>` inside `<Layout>` in `embed.astro`, filter `/news/[slug]/` vs `/en/news/[slug]/` by `language`, and add custom `404.astro`.
+  - [x] Update `llms.txt` (add `/en/videos/`, programmatic entity URLs/patterns, `/embed/`, `/data/{model}/`, E-E-A-T policy pages) and `llms-full.txt` (fix Gold unit to Thousand VND/mace, add day-before diffs, EVN 6-tier tariff table, and latest news briefings).
 - [x] Implement percentage change indicators (+/- %) comparing current day prices to previous day.
 - [ ] Enhance mobile table horizontal scrolling and accessibility.
