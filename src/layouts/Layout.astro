@@ -49,7 +49,7 @@ const enURL = new URL(getLocalizedPath(Astro.url.pathname, "en"), siteUrl).href;
 const imageUrl = image.startsWith("http") ? image : new URL(image, siteUrl).href;
 const ogLocale = currentLocale === "vi" ? "vi_VN" : "en_US";
 
-const mdPages = ["electric"];
+const mdPages = ["electric", "videos"];
 const navPages = Object.keys(collections).concat(mdPages);
 
 const datasetKeywords = currentLocale === "vi"

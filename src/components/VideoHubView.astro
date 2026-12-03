@@ -1,0 +1,183 @@
+---
+import fs from "node:fs";
+import path from "node:path";
+import { getLocalizedPath } from "@/i18n/ui";
+
+interface Props {
+	locale?: "vi" | "en";
+}
+
+interface ShortVideo {
+	id: string;
+	title: string;
+	caption: string;
+	geo: string;
+	language: string;
+	category: string;
+	social_links: Record<string, string>;
+	published_at: string;
+}
+
+const { locale = "vi" } = Astro.props;
+const dateLocale = locale === "en" ? "en-US" : "vi-VN";
+
+let videos: ShortVideo[] = [];
+const videosFile = path.resolve(process.cwd(), "databases", "videos", "latest.json");
+if (fs.existsSync(videosFile)) {
+	try {
+		const parsed = JSON.parse(fs.readFileSync(videosFile, "utf8"));
+		if (Array.isArray(parsed)) {
+			videos = parsed;
+		}
+	} catch {}
+}
+
+const formatDate = (iso: string) => {
+	const d = new Date(iso);
+	if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
+	return d.toLocaleDateString(dateLocale, {
+		day: "2-digit",
+		month: "2-digit",
+		year: "numeric",
+	});
+};
+
+const platformMeta: Record<string, { label: string; cls: string }> = {
+	fb_reel: {
+		label: "FB Reels",
+		cls: "bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-300",
+	},
+	tiktok: {
+		label: "TikTok",
+		cls: "bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200",
+	},
+	youtube: {
+		label: "YT Shorts",
+		cls: "bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/60 dark:text-rose-300",
+	},
+	zalo: {
+		label: "Zalo Video",
+		cls: "bg-sky-50 text-sky-700 hover:bg-sky-100 dark:bg-sky-950/60 dark:text-sky-300",
+	},
+};
+
+const widgetCards = [
+	{
+		title: locale === "en" ? "Daily Gold Price Reel (9:16)" : "Video Giá Vàng Hôm Nay (9:16)",
+		href: getLocalizedPath("/gold/widget/", locale),
+		badge: "SJC • 24K",
+		accent: "text-amber-600 dark:text-amber-400",
+	},
+	{
+		title: locale === "en" ? "Daily Fuel Price Reel (9:16)" : "Video Giá Xăng Dầu Hôm Nay (9:16)",
+		href: getLocalizedPath("/oil/widget/", locale),
+		badge: "Petrolimex",
+		accent: "text-blue-600 dark:text-blue-400",
+	},
+	{
+		title: locale === "en" ? "Daily Gas Price Reel (9:16)" : "Video Giá Gas Hôm Nay (9:16)",
+		href: getLocalizedPath("/gas/widget/", locale),
+		badge: "12KG • 45KG",
+		accent: "text-emerald-600 dark:text-emerald-400",
+	},
+];
+---
+
+<div class="space-y-8">
+	<!-- Live 9:16 Price Video Widgets -->
+	<div>
+		<h2 class="mb-4 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+			{locale === "en" ? "Live 9:16 Market Price Widgets" : "Bản tin Giá Trực Quan 9:16 Hôm Nay"}
+		</h2>
+		<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+			{widgetCards.map((card) => (
+				<a
+					href={card.href}
+					target="_blank"
+					class="group flex items-center justify-between rounded-2xl border border-gray-200 bg-white p-4 shadow-xs transition hover:border-indigo-300 hover:shadow-md dark:border-white/10 dark:bg-gray-900/90 dark:hover:border-indigo-500/40"
+				>
+					<div class="min-w-0 pr-3">
+						<span class={`text-[11px] font-bold uppercase tracking-wider ${card.accent}`}>
+							{card.badge}
+						</span>
+						<p class="mt-1 text-sm font-bold text-gray-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
+							{card.title}
+						</p>
+					</div>
+					<span class="shrink-0 rounded-xl bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300">
+						▶
+					</span>
+				</a>
+			))}
+		</div>
+	</div>
+
+	<!-- Published Social Reels Grid -->
+	<div>
+		<h2 class="mb-4 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+			{locale === "en" ? "Latest Multi-Platform Financial Shorts" : "Video Bản Tin Tài Chính Đa Kênh Mới Nhất"}
+		</h2>
+
+		{videos.length > 0 ? (
+			<div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+				{videos.map((v) => {
+					const links = Object.entries(v.social_links || {}).filter(([, u]) => Boolean(u));
+					return (
+						<article class="flex flex-col justify-between rounded-2xl border border-gray-200 bg-white p-5 shadow-xs transition hover:border-indigo-300 hover:shadow-md dark:border-white/10 dark:bg-gray-900/90 dark:hover:border-indigo-500/40">
+							<div>
+								<div class="flex items-center justify-between gap-2 text-[11px] font-semibold">
+									<div class="flex items-center gap-1.5">
+										<span class="rounded bg-indigo-50 px-2 py-0.5 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 uppercase">
+											{v.category || "finance"}
+										</span>
+										<span class="rounded bg-gray-100 px-2 py-0.5 text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+											{v.geo}
+										</span>
+									</div>
+									<time datetime={v.published_at} class="text-gray-400 font-normal">
+										{formatDate(v.published_at)}
+									</time>
+								</div>
+
+								<h3 class="mt-3 text-base font-bold leading-snug text-gray-900 dark:text-white">
+									{v.title}
+								</h3>
+								<p class="mt-2 line-clamp-3 text-xs leading-relaxed text-gray-600 dark:text-gray-300">
+									{v.caption}
+								</p>
+							</div>
+
+							<div class="mt-4 flex flex-wrap gap-2 border-t border-gray-100 pt-3 dark:border-white/10">
+								{links.map(([platform, url]) => {
+									const meta = platformMeta[platform] || {
+										label: platform,
+										cls: "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200",
+									};
+									return (
+										<a
+											href={url}
+											target="_blank"
+											rel="nofollow noopener noreferrer"
+											class={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap transition ${meta.cls}`}
+										>
+											<span>{meta.label}</span>
+											<span aria-hidden="true">↗</span>
+										</a>
+									);
+								})}
+							</div>
+						</article>
+					);
+				})}
+			</div>
+		) : (
+			<div class="rounded-2xl border border-dashed border-gray-300 bg-gray-50/60 p-10 text-center dark:border-white/15 dark:bg-gray-900/50">
+				<p class="text-sm font-semibold text-gray-700 dark:text-gray-200">
+					{locale === "en"
+						? "Short videos from Facebook Reels, TikTok, YouTube Shorts & Zalo Video will appear here automatically once synced."
+						: "Các video ngắn 9:16 từ Facebook Reels, TikTok, YouTube Shorts và Zalo Video sẽ tự động hiển thị tại đây khi đồng bộ."}
+				</p>
+			</div>
+		)}
+	</div>
+</div>

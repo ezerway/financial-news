@@ -61,6 +61,16 @@ async function main() {
     written++;
   }
 
+  if (Array.isArray(payload.videos)) {
+    const videosDir = path.join(DATABASES_DIR, 'videos');
+    fs.mkdirSync(videosDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(videosDir, 'latest.json'),
+      JSON.stringify(payload.videos, null, 2),
+      'utf8'
+    );
+  }
+
   if (Array.isArray(payload.trends)) {
     fs.mkdirSync(PUBLIC_NEWS_DIR, { recursive: true });
     fs.writeFileSync(
@@ -70,7 +80,9 @@ async function main() {
     );
   }
 
-  console.log(`[sync-news] Synced ${written} news articles from ${feedUrl}`);
+  console.log(
+    `[sync-news] Synced ${written} news articles and ${Array.isArray(payload.videos) ? payload.videos.length : 0} videos from ${feedUrl}`
+  );
 }
 
 main();

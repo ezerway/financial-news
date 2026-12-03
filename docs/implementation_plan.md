@@ -206,6 +206,10 @@ To eliminate Astro SSG out-of-memory errors (`Exit Code 134`) and oversized stat
 - **SEO & Discovery**:
   - Static routes `/news/`, `/en/news/`, `/news/[slug]/`, `/en/news/[slug]/` with Schema.org `NewsArticle` JSON-LD, `/rss.xml` RSS 2.0 feed, and `/llms.txt` discovery links.
   - Detail pages automatically cross-link live commodity prices (`gold`, `oil`, `gas`) and route external references through `/go/?to=...`.
+- **Smart `/go/` Click Analytics & `/videos/` Hub (Phase 2)**:
+  - `news-financial-tool` stores outbound clicks in SQLite `click_analytics` via `POST /api/public/track-click` and exposes admin reporting at `GET /api/analytics/clicks`.
+  - `link-redirect.ts` appends `&ref=[platform]&pid=[post_id]`; `RedirectBridge.astro` dispatches `navigator.sendBeacon` to `PUBLIC_CLICK_TRACK_URL` and surfaces an in-page AI summary CTA when `pid` matches a synced news article.
+  - `/videos/` and `/en/videos/` showcase live 9:16 price widgets and synced multi-platform short videos (FB Reels, TikTok, YouTube Shorts, Zalo Video).
 
 
 

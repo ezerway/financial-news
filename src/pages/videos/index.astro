@@ -1,0 +1,11 @@
+---
+import Layout from "@layouts/Layout.astro";
+import VideoHubView from "@components/VideoHubView.astro";
+import { useTranslations } from "@/i18n/ui";
+
+const t = useTranslations("vi");
+---
+
+<Layout title={t("title.videos")} description={t("desc.videos")}>
+	<VideoHubView locale="vi" />
+</Layout>

@@ -133,6 +133,11 @@
   - [x] Add windowed `news` collection in `src/content.config.ts` and localized `nav.news` / `news.*` translations in `src/i18n/ui.ts`.
   - [x] Build `/news/`, `/en/news/`, `/news/[slug]/`, `/en/news/[slug]/` with `NewsListView.astro` (client filter pills) and `NewsDetailView.astro` (related live commodity prices, `/go/`-wrapped verified sources, social links).
   - [x] Inject Schema.org `NewsArticle` JSON-LD and `<link rel="alternate" type="application/rss+xml" href="/rss.xml">` in `Layout.astro`, update `llms.txt`, and add `repository_dispatch` (`news-updated`) trigger in `.github/workflows/deploy.yml`.
+- [x] Phase 2 Social ↔ Website Closed Loop (Smart `/go/` Click Analytics & `/videos/` Hub):
+  - [x] Add `click_analytics` SQLite table in `news-financial-tool/src/lib/db.ts`, public `POST /api/public/track-click` beacon endpoint, and admin `GET /api/analytics/clicks` stats API.
+  - [x] Extend `link-redirect.ts` with `ref` (platform) & `pid` (post/reel ID) tracking parameters and pass `{ ref: 'fb', pid: post.id }` in `fb-automation.ts`.
+  - [x] Upgrade `RedirectBridge.astro` with non-blocking `navigator.sendBeacon` click tracking (`PUBLIC_CLICK_TRACK_URL`) and contextual "Đọc nhanh bản tóm tắt AI" CTA when `?pid=` matches a synced article.
+  - [x] Sync published 9:16 social reels via `GET /api/public/feed` -> `scripts/sync-news.mjs` and build `/videos/` & `/en/videos/` hub (`VideoHubView.astro`).
 - [ ] Implement automated data scraper cron script to write daily folders into `./databases/YYYY-MM-DD/`.
 - [ ] Add export tools (CSV / Excel export) on `CalendarTable` component.
 - [x] Implement percentage change indicators (+/- %) comparing current day prices to previous day.

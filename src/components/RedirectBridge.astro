@@ -53,6 +53,22 @@ const formatVal = (val: any) => {
 const homeUrl = getLocalizedPath("/", locale);
 const goldUrl = getLocalizedPath("/gold/", locale);
 const oilUrl = getLocalizedPath("/oil/", locale);
+const newsBaseUrl = locale === "en" ? "/en/news/" : "/news/";
+const clickTrackUrl = process.env.PUBLIC_CLICK_TRACK_URL || "";
+
+// Build lightweight post_id -> { slug, title } lookup for contextual AI summary CTA
+const newsLookup: Record<string, { slug: string; title: string }> = {};
+try {
+	const rawNews = await getCollection("news");
+	for (const entry of rawNews) {
+		if (entry.data?.id && entry.data?.slug) {
+			newsLookup[entry.data.id] = {
+				slug: entry.data.slug,
+				title: entry.data.title,
+			};
+		}
+	}
+} catch {}
 ---
 
 <div class="mx-auto w-full max-w-2xl px-4 py-4 sm:px-6 sm:py-8 flex flex-col justify-center my-auto pb-16 sm:pb-24">
@@ -125,6 +141,28 @@ const oilUrl = getLocalizedPath("/oil/", locale);
 				>
 					{t("redirect.cancel")}
 				</a>
+			</div>
+
+			<!-- Contextual AI Briefing CTA (shown when ?pid= matches a synced news article) -->
+			<div
+				id="ai-summary-cta"
+				class="hidden mt-5 w-full rounded-2xl border border-indigo-200/80 bg-indigo-50/70 p-4 text-left dark:border-indigo-500/30 dark:bg-indigo-950/30"
+			>
+				<div class="flex items-center justify-between gap-3">
+					<div class="min-w-0">
+						<p class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+							{locale === "en" ? "Stay & Read AI Briefing" : "Đọc nhanh bản tóm tắt AI"}
+						</p>
+						<p id="ai-summary-title" class="mt-0.5 truncate text-sm font-semibold text-gray-900 dark:text-white"></p>
+					</div>
+					<a
+						id="ai-summary-link"
+						href="#"
+						class="shrink-0 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-indigo-500"
+					>
+						{locale === "en" ? "Read now →" : "Đọc ngay →"}
+					</a>
+				</div>
 			</div>
 		</div>
 
@@ -267,10 +305,12 @@ const oilUrl = getLocalizedPath("/oil/", locale);
 	</div>
 </div>
 
-<script is:inline>
+<script is:inline define:vars={{ clickTrackUrl, newsLookup, newsBaseUrl, locale }}>
 (function() {
 	const params = new URLSearchParams(window.location.search);
 	const rawTarget = params.get("to") || params.get("url") || params.get("target") || "";
+	const refPlatform = params.get("ref") || params.get("utm_source") || "direct";
+	const postId = params.get("pid") || "";
 
 	const activeStateEl = document.getElementById("redirect-active-state");
 	const errorStateEl = document.getElementById("redirect-error-state");
@@ -278,11 +318,13 @@ const oilUrl = getLocalizedPath("/oil/", locale);
 	const countdownNumEl = document.getElementById("countdown-num");
 	const countdownProgressEl = document.getElementById("countdown-progress");
 	const btnProceedEl = document.getElementById("btn-proceed");
+	const aiSummaryCta = document.getElementById("ai-summary-cta");
+	const aiSummaryTitle = document.getElementById("ai-summary-title");
+	const aiSummaryLink = document.getElementById("ai-summary-link");
 
 	function validateUrl(input) {
 		if (!input) return null;
 		try {
-			// Handle protocol-relative or decoded forms
 			const decoded = decodeURIComponent(input.trim());
 			const parsed = new URL(decoded);
 			if (parsed.protocol === "http:" || parsed.protocol === "https:") {
@@ -302,17 +344,31 @@ const oilUrl = getLocalizedPath("/oil/", locale);
 		return;
 	}
 
+	// Non-blocking outbound click analytics via sendBeacon
+	if (clickTrackUrl) {
+		try {
+			const beaconPayload = JSON.stringify({
+				target_url: targetUrl.href,
+				ref: refPlatform,
+				pid: postId,
+				locale: locale,
+			});
+			if (navigator.sendBeacon) {
+				navigator.sendBeacon(clickTrackUrl, beaconPayload);
+			} else {
+				fetch(clickTrackUrl, {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: beaconPayload,
+					keepalive: true,
+				}).catch(function() {});
+			}
+		} catch (e) {}
+	}
+
 	// Valid Target Setup
 	if (targetDomainEl) {
 		targetDomainEl.textContent = targetUrl.hostname;
-	}
-
-	if (btnProceedEl) {
-		btnProceedEl.setAttribute("href", targetUrl.href);
-		btnProceedEl.addEventListener("click", function(e) {
-			e.preventDefault();
-			window.location.replace(targetUrl.href);
-		});
 	}
 
 	// Countdown logic: 5.0 seconds total
@@ -337,5 +393,25 @@ const oilUrl = getLocalizedPath("/oil/", locale);
 			window.location.replace(targetUrl.href);
 		}
 	}, intervalStep);
+
+	if (btnProceedEl) {
+		btnProceedEl.setAttribute("href", targetUrl.href);
+		btnProceedEl.addEventListener("click", function(e) {
+			e.preventDefault();
+			clearInterval(timer);
+			window.location.replace(targetUrl.href);
+		});
+	}
+
+	// Contextual AI Briefing CTA if ?pid= matches a synced news article
+	if (postId && newsLookup && newsLookup[postId] && aiSummaryCta && aiSummaryTitle && aiSummaryLink) {
+		const matched = newsLookup[postId];
+		aiSummaryTitle.textContent = matched.title;
+		aiSummaryLink.setAttribute("href", newsBaseUrl + matched.slug + "/");
+		aiSummaryLink.addEventListener("click", function() {
+			clearInterval(timer);
+		});
+		aiSummaryCta.classList.remove("hidden");
+	}
 })();
 </script>

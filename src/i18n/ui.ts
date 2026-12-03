@@ -12,6 +12,7 @@ export const ui = {
     'nav.oil': 'Giá Xăng Dầu',
     'nav.gas': 'Giá Gas',
     'nav.news': 'Tin Tức',
+    'nav.videos': 'Video Ngắn',
     'nav.electric': 'Giá Điện',
 
     'title.dashboard': 'Thống kê Giá Vàng & Xăng Dầu Hôm Nay - Financial News',
@@ -19,6 +20,7 @@ export const ui = {
     'title.oil': 'Giá Xăng Dầu Petrolimex Vùng 1 & Vùng 2 - Financial News',
     'title.gas': 'Bảng Giá Gas 12kg & 45kg Tỉnh Thành - Financial News',
     'title.news': 'Tin Tức Tài Chính & Xu Hướng Thị Trường - Financial News',
+    'title.videos': 'Bản Tin Video Ngắn 9:16 Đa Kênh - Financial News',
     'title.electric': 'Biểu Giá Điện & Thông Tư Pháp Quy - Financial News',
 
     'site.title': 'Financial News - Thống kê Giá Vàng, Xăng Dầu & Thị trường',
@@ -29,6 +31,7 @@ export const ui = {
     'desc.oil': 'Tra cứu giá xăng RON 95-V, RON 95-III, E5 RON 92, dầu Diesel Petrolimex Vùng 1 và Vùng 2 mới nhất.',
     'desc.gas': 'Bảng so sánh giá gas gia dụng bình 12kg và gas công nghiệp bình 45kg các khu vực tỉnh thành trên toàn quốc.',
     'desc.news': 'Tổng hợp bản tin tài chính, kinh tế vĩ mô, giá vàng, xăng dầu và xu hướng thị trường nổi bật phân tích tự động bởi AI.',
+    'desc.videos': 'Xem nhanh các bản tin tài chính dạng video ngắn 9:16 phát sóng trên Facebook Reels, TikTok, YouTube Shorts và Zalo Video.',
     'desc.electric': 'Tra cứu quy định biểu giá bán lẻ điện, quy định điều chỉnh giá điện và thông tư hướng dẫn của Tập đoàn Điện lực.',
 
     'news.all': 'Tất cả',
@@ -119,6 +122,7 @@ export const ui = {
     'nav.oil': 'Fuel Prices',
     'nav.gas': 'Gas Prices',
     'nav.news': 'News',
+    'nav.videos': 'Short Videos',
     'nav.electric': 'Electricity Tariffs',
 
     'title.dashboard': 'Today Gold & Fuel Price Dashboard - Financial News',
@@ -126,6 +130,7 @@ export const ui = {
     'title.oil': 'Petrolimex Fuel Rates (Zone 1 & 2) - Financial News',
     'title.gas': 'LPG Gas Cylinder Prices by Province - Financial News',
     'title.news': 'Financial News & Market Trends - Financial News',
+    'title.videos': '9:16 Financial Short Videos Hub - Financial News',
     'title.electric': 'Electricity Tariff Schedules & Policies - Financial News',
 
     'site.title': 'Financial News - Gold Prices, Fuel Rates & Market Data',
@@ -136,6 +141,7 @@ export const ui = {
     'desc.oil': 'Check official Petrolimex gasoline rates (RON 95-V, RON 95-III, E5 RON 92) and Diesel across Zone 1 & Zone 2.',
     'desc.gas': 'Compare LPG gas cylinder prices for 12kg residential and 45kg commercial units across provinces in Vietnam.',
     'desc.news': 'Daily AI-curated financial news, macroeconomic insights, commodity trends, and verified market briefings.',
+    'desc.videos': 'Watch 9:16 vertical financial news reels published across Facebook Reels, TikTok, YouTube Shorts, and Zalo Video.',
     'desc.electric': 'Read official Vietnam electricity tariff brackets, policy documents, and utility pricing guidelines.',
 
     'news.all': 'All',

@@ -20,6 +20,7 @@ jobs:
       ASTRO_TELEMETRY_DISABLED: '1'
       NEWS_TOOL_FEED_URL: ${{ secrets.NEWS_TOOL_FEED_URL }}
       NEWS_TOOL_API_KEY: ${{ secrets.NEWS_TOOL_API_KEY }}
+      PUBLIC_CLICK_TRACK_URL: ${{ secrets.PUBLIC_CLICK_TRACK_URL }}
     steps:
       - name: Checkout your repository using git
         uses: actions/checkout@v6

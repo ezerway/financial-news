@@ -14,6 +14,7 @@ export const GET: APIRoute = ({ site }) => {
 - [Fuel Prices (Giá Xăng Dầu)](${siteOrigin}/oil/): Petrolimex petroleum prices (RON 95-V, RON 95-III, E5 RON 92, Diesel) for Zone 1 & Zone 2.
 - [LPG Gas Prices (Giá Gas)](${siteOrigin}/gas/): Retail LPG gas cylinder prices for 12kg household and 45kg commercial units across provinces in Vietnam.
 - [Financial News & Trends (Tin Tức Tài Chính)](${siteOrigin}/news/): AI-curated financial news briefings, macroeconomic analysis, and verified market trends.
+- [Short Videos Hub (Video Ngắn 9:16)](${siteOrigin}/videos/): Multi-platform 9:16 financial news reels and live daily commodity price widgets.
 - [Electricity Tariffs (Giá Điện)](${siteOrigin}/electric/): Official retail electricity price schedules, regulatory policy notifications, and EVN circulars.
 
 ## English Localized Versions
