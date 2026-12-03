@@ -1,0 +1,20 @@
+---
+import Layout from "@layouts/Layout.astro";
+import { useTranslations } from "@/i18n/ui";
+
+const t = useTranslations("en");
+---
+
+<Layout title={t("title.privacy")} description={t("desc.privacy")}>
+	<div class="mx-auto max-w-3xl space-y-4 rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 shadow-xs text-sm leading-relaxed text-gray-600 dark:border-white/10 dark:bg-gray-900/90 dark:text-gray-300">
+		<p>
+			<strong>Financial News</strong> respects your privacy. This website is delivered as a static application, requires no account registration, and does not collect personally identifiable information (PII).
+		</p>
+		<p>
+			<strong>Local Preferences:</strong> We store only your preferred Light/Dark mode setting (`theme`) locally in your browser's `localStorage`.
+		</p>
+		<p>
+			<strong>External Links (`/go/`):</strong> When clicking outbound links to third-party news publishers, aggregated anonymous click counts (destination host and referral channel) may be logged to measure editorial relevance. Third-party websites operate under their own privacy policies.
+		</p>
+	</div>
+</Layout>

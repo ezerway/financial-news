@@ -1,0 +1,32 @@
+---
+import Layout from "@layouts/Layout.astro";
+import { useTranslations } from "@/i18n/ui";
+
+const t = useTranslations("en");
+---
+
+<Layout title={t("title.about")} description={t("desc.about")}>
+	<div class="mx-auto max-w-3xl space-y-6 rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 shadow-xs dark:border-white/10 dark:bg-gray-900/90">
+		<p class="text-sm leading-relaxed text-gray-600 dark:text-gray-300">
+			<strong>Financial News (EzerWay)</strong> is a fast, static-first market data and financial news dashboard tracking daily commodity prices and utility tariffs in Vietnam with transparent historical archives.
+		</p>
+
+		<div class="space-y-3">
+			<h2 class="text-lg font-bold text-gray-900 dark:text-white">Official Data Sources</h2>
+			<ul class="list-disc space-y-2 pl-5 text-sm text-gray-600 dark:text-gray-300">
+				<li><strong>Gold Prices:</strong> Daily snapshots of Vietnam bullion and jewelry rates including SJC, PNJ, and 24K ring gold.</li>
+				<li><strong>Petroleum & Fuel:</strong> Official retail fuel schedules published by Petrolimex across Zone 1 and Zone 2.</li>
+				<li><strong>LPG Gas:</strong> Retail 12kg residential and 45kg commercial cylinder prices across 34 provinces in Vietnam.</li>
+				<li><strong>Electricity Tariffs:</strong> Official Vietnam Electricity (EVN) residential tiered tariff circulars and regulatory updates.</li>
+				<li><strong>Financial News:</strong> Daily market briefings curated from verified news publishers with direct source attribution.</li>
+			</ul>
+		</div>
+
+		<div class="space-y-2 border-t border-gray-100 pt-4 dark:border-white/10">
+			<h2 class="text-lg font-bold text-gray-900 dark:text-white">Contact</h2>
+			<p class="text-sm text-gray-600 dark:text-gray-300">
+				For data inquiries or partnerships, contact <a href="mailto:faq@ezerway.com" class="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">faq@ezerway.com</a>.
+			</p>
+		</div>
+	</div>
+</Layout>

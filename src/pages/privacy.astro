@@ -1,0 +1,20 @@
+---
+import Layout from "@layouts/Layout.astro";
+import { useTranslations } from "@/i18n/ui";
+
+const t = useTranslations("vi");
+---
+
+<Layout title={t("title.privacy")} description={t("desc.privacy")}>
+	<div class="mx-auto max-w-3xl space-y-4 rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 shadow-xs text-sm leading-relaxed text-gray-600 dark:border-white/10 dark:bg-gray-900/90 dark:text-gray-300">
+		<p>
+			<strong>Financial News</strong> tôn trọng quyền riêng tư của người dùng. Website hoạt động theo kiến trúc tĩnh (Static Site), không yêu cầu đăng ký tài khoản và không thu thập dữ liệu định danh cá nhân (PII).
+		</p>
+		<p>
+			<strong>Lưu trữ cục bộ (Local Storage):</strong> Trình duyệt chỉ lưu tùy chọn giao diện Sáng/Tối (`theme`) ngay trên thiết bị của bạn để cải thiện trải nghiệm đọc.
+		</p>
+		<p>
+			<strong>Liên kết ngoài & Trang chuyển hướng (`/go/`):</strong> Khi bạn nhấp vào liên kết dẫn tới báo chí bên ngoài, hệ thống có thể ghi nhận thống kê ẩn danh (tên miền đích, nguồn kênh tham chiếu) nhằm cải thiện chất lượng tổng hợp tin tức. Chúng tôi không chịu trách nhiệm về nội dung hay chính sách bảo mật của các website bên thứ ba.
+		</p>
+	</div>
+</Layout>

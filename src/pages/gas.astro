@@ -3,11 +3,13 @@ import Layout from "@layouts/Layout.astro";
 import { getCollection } from "astro:content";
 
 import CalendarTable from "@components/CalendarTable.astro";
+import FaqSection from "@components/FaqSection.astro";
 import {
     toChart,
     toTableItems,
     attachComparison,
 } from "@libs/commonTransformer";
+import { buildGasSeo } from "@libs/seoHelper";
 import Chart from "@components/Chart.astro";
 import { useTranslations } from "@/i18n/ui";
 
@@ -21,6 +23,7 @@ const items = attachComparison(toTableItems(collection, model), "title", [
     "type_1_price",
     "type_2_price",
 ]);
+const seo = buildGasSeo(items.at(-1), currentLocale);
 const chart = toChart(items, "title", "type_1_price", 30, [
     "Hà Nội",
     "Hồ Chí Minh",
@@ -29,7 +32,10 @@ const chart = toChart(items, "title", "type_1_price", 30, [
 ]);
 ---
 
-<Layout image="/images/gas-costs.svg">
+<Layout title={seo.title} description={seo.description} faqs={seo.faqs}>
+    <p class="mb-6 rounded-xl border border-emerald-200/70 bg-emerald-50/50 px-4 py-3 text-sm leading-relaxed text-gray-700 dark:border-emerald-500/20 dark:bg-emerald-950/20 dark:text-gray-200">
+        {seo.summaryText}
+    </p>
     <div>
         <CalendarTable
             header={[
@@ -49,4 +55,5 @@ const chart = toChart(items, "title", "type_1_price", 30, [
             />
         </CalendarTable>
     </div>
+    <FaqSection title="Câu hỏi thường gặp về Giá Gas" faqs={seo.faqs} />
 </Layout>

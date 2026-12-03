@@ -3,6 +3,10 @@ import Layout from "@layouts/Layout.astro";
 import { filesToItems } from "@libs/commonTransformer";
 import Prose from "@components/Prose.astro";
 import ElectricCalculator from "@components/ElectricCalculator.astro";
+import FaqSection from "@components/FaqSection.astro";
+import { buildElectricSeo } from "@libs/seoHelper";
+
+const electricSeo = buildElectricSeo("vi");
 
 const collection = Object.values(
     import.meta.glob("@databases/*/electric/*.md", { eager: true }),
@@ -24,9 +28,10 @@ const sanitizedHtml = contentStr
     });
 ---
 
-<Layout>
+<Layout faqs={electricSeo.faqs}>
     <ElectricCalculator locale="vi" />
     <Prose>
         <Fragment set:html={sanitizedHtml} />
     </Prose>
+    <FaqSection title="Câu hỏi thường gặp về Biểu Giá Điện EVN" faqs={electricSeo.faqs} />
 </Layout>

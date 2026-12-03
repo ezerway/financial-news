@@ -1,0 +1,32 @@
+---
+import Layout from "@layouts/Layout.astro";
+import { useTranslations } from "@/i18n/ui";
+
+const t = useTranslations("vi");
+---
+
+<Layout title={t("title.about")} description={t("desc.about")}>
+	<div class="mx-auto max-w-3xl space-y-6 rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 shadow-xs dark:border-white/10 dark:bg-gray-900/90">
+		<p class="text-sm leading-relaxed text-gray-600 dark:text-gray-300">
+			<strong>Financial News (EzerWay)</strong> là nền tảng tra cứu dữ liệu hàng hóa tài chính và bản tin thị trường tự động tại Việt Nam, hướng tới tốc độ tải tức thì, minh bạch nguồn dữ liệu và khả năng đối chiếu lịch sử trực quan.
+		</p>
+
+		<div class="space-y-3">
+			<h2 class="text-lg font-bold text-gray-900 dark:text-white">Nguồn dữ liệu chính thống</h2>
+			<ul class="list-disc space-y-2 pl-5 text-sm text-gray-600 dark:text-gray-300">
+				<li><strong>Giá Vàng:</strong> Tổng hợp bảng niêm yết hàng ngày từ hệ thống vàng miếng SJC, PNJ, vàng nhẫn 24K và các thương hiệu uy tín trong nước.</li>
+				<li><strong>Giá Xăng Dầu:</strong> Cập nhật theo biểu giá bán lẻ chính thức của Tập đoàn Xăng dầu Việt Nam (Petrolimex) cho cả Vùng 1 và Vùng 2.</li>
+				<li><strong>Giá Gas:</strong> Theo dõi giá bán lẻ bình gas gia dụng 12kg và bình công nghiệp 45kg tại 34 tỉnh/thành phố trên cả nước.</li>
+				<li><strong>Biểu Giá Điện:</strong> Tham chiếu trực tiếp thông tư, quyết định điều chỉnh biểu giá bán lẻ điện sinh hoạt bậc thang của Tập đoàn Điện lực Việt Nam (EVN).</li>
+				<li><strong>Tin Tức Tài Chính:</strong> Tổng hợp và phân tích từ các cơ quan báo chí chính thống tại Việt Nam và quốc tế, luôn đính kèm đường dẫn nguồn gốc minh bạch.</li>
+			</ul>
+		</div>
+
+		<div class="space-y-2 border-t border-gray-100 pt-4 dark:border-white/10">
+			<h2 class="text-lg font-bold text-gray-900 dark:text-white">Liên hệ & Góp ý</h2>
+			<p class="text-sm text-gray-600 dark:text-gray-300">
+				Mọi góp ý về dữ liệu hoặc hợp tác kỹ thuật vui lòng liên hệ qua email: <a href="mailto:faq@ezerway.com" class="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">faq@ezerway.com</a>.
+			</p>
+		</div>
+	</div>
+</Layout>

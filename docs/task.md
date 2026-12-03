@@ -149,5 +149,10 @@
   - [x] Add `MarketTicker.astro` and latest financial news preview section to `/` and `/en/` Dashboards.
   - [x] Build interactive client-side calculators: `GoldCalculator.astro` (`/gold/`), `FuelCalculator.astro` (`/oil/`), and `ElectricCalculator.astro` (`/electric/`).
   - [x] Upgrade `Table.astro` with inline Quick Search filter (`> 5` rows) and UTF-8 BOM 1-click CSV export.
+- [x] SEO Top 1 — Phase A (QDF Freshness, Rich Snippets, Google Discover PNG OG & E-E-A-T):
+  - [x] Generate `1200×630` PNG Open Graph cover (`public/images/og-cover.png`) and set `og:image:width`/`height` in `Layout.astro` (replacing SVG OG images for Google Discover & social platforms).
+  - [x] Create `src/libs/seoHelper.ts` generating dynamic QDF `<title>`/`<meta description>` (with live date + prices), daily market summaries, and localized FAQs for `/gold/`, `/oil/`, `/gas/`, `/electric/` (VI & EN).
+  - [x] Build `src/components/FaqSection.astro` and emit Schema.org `FAQPage` JSON-LD in `Layout.astro` `@graph`.
+  - [x] Create E-E-A-T trust pages (`/about/`, `/disclaimer/`, `/privacy/` + `/en/` counterparts) and link them in `Layout.astro` footer.
 - [x] Implement percentage change indicators (+/- %) comparing current day prices to previous day.
 - [ ] Enhance mobile table horizontal scrolling and accessibility.

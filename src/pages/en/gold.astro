@@ -4,7 +4,9 @@ import { getCollection } from "astro:content";
 
 import CalendarTable from "@components/CalendarTable.astro";
 import GoldCalculator from "@components/GoldCalculator.astro";
+import FaqSection from "@components/FaqSection.astro";
 import { toTableItems, toChart, attachComparison } from "@libs/commonTransformer";
+import { buildGoldSeo } from "@libs/seoHelper";
 import Chart from "@components/Chart.astro";
 import { useTranslations } from "@/i18n/ui";
 
@@ -15,6 +17,7 @@ const model = "gold";
 const collection = await getCollection(model);
 
 const items = attachComparison(toTableItems(collection, model), "masp", ["giamua", "giaban"]);
+const seo = buildGoldSeo(items.at(-1), currentLocale);
 const chart = toChart(items, "masp", "giaban", 30, [
     "SJC",
     "N24K",
@@ -24,7 +27,10 @@ const chart = toChart(items, "masp", "giaban", 30, [
 ]);
 ---
 
-<Layout image="/images/gold-bars-shiny.svg">
+<Layout title={seo.title} description={seo.description} faqs={seo.faqs}>
+    <p class="mb-6 rounded-xl border border-amber-200/70 bg-amber-50/50 px-4 py-3 text-sm leading-relaxed text-gray-700 dark:border-amber-500/20 dark:bg-amber-950/20 dark:text-gray-200">
+        {seo.summaryText}
+    </p>
     <GoldCalculator items={items.at(-1)?.data || []} locale={currentLocale} />
     <CalendarTable
         header={[
@@ -44,4 +50,5 @@ const chart = toChart(items, "masp", "giaban", 30, [
             categories={chart.categories}
         />
     </CalendarTable>
+    <FaqSection title="Gold Price Frequently Asked Questions" faqs={seo.faqs} />
 </Layout>

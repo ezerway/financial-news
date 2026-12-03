@@ -1,0 +1,20 @@
+---
+import Layout from "@layouts/Layout.astro";
+import { useTranslations } from "@/i18n/ui";
+
+const t = useTranslations("en");
+---
+
+<Layout title={t("title.disclaimer")} description={t("desc.disclaimer")}>
+	<div class="mx-auto max-w-3xl space-y-4 rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 shadow-xs text-sm leading-relaxed text-gray-600 dark:border-white/10 dark:bg-gray-900/90 dark:text-gray-300">
+		<p>
+			All gold prices, fuel rates, LPG gas prices, electricity tariff estimates, and market briefings published on <strong>Financial News (financial-news.ezerway.com)</strong> are provided strictly for <strong>informational and reference purposes</strong>.
+		</p>
+		<p>
+			<strong>Not Financial Advice:</strong> Nothing on this website constitutes investment, legal, or trading advice. Readers are solely responsible for verifying rates and making independent financial decisions.
+		</p>
+		<p>
+			<strong>Price Accuracy:</strong> Actual retail transaction prices may fluctuate intraday and vary by local dealers. Always confirm live quotes directly with official providers before transacting.
+		</p>
+	</div>
+</Layout>

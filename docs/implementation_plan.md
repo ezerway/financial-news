@@ -219,6 +219,11 @@ To eliminate Astro SSG out-of-memory errors (`Exit Code 134`) and oversized stat
   - `MarketTicker.astro` + Latest News preview cards on `/` and `/en/`.
   - Zero-dependency interactive calculators (`GoldCalculator.astro`, `FuelCalculator.astro`, `ElectricCalculator.astro`).
   - Inline Quick Search filter and UTF-8 BOM CSV export built directly into `Table.astro`.
+- **SEO Top 1 — Phase A (QDF, Rich Snippets, Discover & E-E-A-T)**:
+  - `public/images/og-cover.png` (`1200×630` PNG) replaces SVG OG images across all pages for Google Discover (`max-image-preview:large`) and social cards.
+  - `src/libs/seoHelper.ts` injects live date + latest commodity prices into `<title>`, `<meta description>`, and above-the-fold daily market summary cards.
+  - `src/components/FaqSection.astro` + unified `FAQPage` JSON-LD in `Layout.astro` targets People Also Ask & AI Overviews.
+  - Bilingual E-E-A-T trust pages (`/about/`, `/disclaimer/`, `/privacy/`) linked globally in footer.
 
 
 

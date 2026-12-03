@@ -44,6 +44,16 @@ export const ui = {
     'news.emptyDesc': 'Hệ thống sẽ tự động cập nhật tin tức phân tích tài chính mới nhất từ công cụ tổng hợp xu hướng.',
     'news.publishedAt': 'Cập nhật',
 
+    'footer.about': 'Giới thiệu & Nguồn dữ liệu',
+    'footer.disclaimer': 'Miễn trừ trách nhiệm',
+    'footer.privacy': 'Chính sách bảo mật',
+    'title.about': 'Giới Thiệu & Nguồn Dữ Liệu Chính Thống - Financial News',
+    'title.disclaimer': 'Miễn Trừ Trách Nhiệm Thông Tin Tài Chính - Financial News',
+    'title.privacy': 'Chính Sách Bảo Mật - Financial News',
+    'desc.about': 'Tìm hiểu về Financial News, phương pháp tổng hợp dữ liệu giá vàng SJC, xăng dầu Petrolimex, giá gas và biểu giá điện lực EVN.',
+    'desc.disclaimer': 'Tuyên bố miễn trừ trách nhiệm đối với dữ liệu giá hàng hóa và bản tin phân tích tài chính trên Financial News.',
+    'desc.privacy': 'Chính sách quyền riêng tư, lưu trữ trình duyệt và bảo vệ người dùng tại Financial News.',
+
     'gold.code': 'Mã',
     'gold.name': 'Tên sản phẩm',
     'gold.buy': 'Giá mua vào',
@@ -153,6 +163,16 @@ export const ui = {
     'news.emptyTitle': 'No news briefings synced yet',
     'news.emptyDesc': 'Financial trend briefings will appear here automatically once synced from the news automation engine.',
     'news.publishedAt': 'Published',
+
+    'footer.about': 'About & Data Sources',
+    'footer.disclaimer': 'Financial Disclaimer',
+    'footer.privacy': 'Privacy Policy',
+    'title.about': 'About Us & Official Data Sources - Financial News',
+    'title.disclaimer': 'Financial Information Disclaimer - Financial News',
+    'title.privacy': 'Privacy Policy - Financial News',
+    'desc.about': 'Learn about Financial News, our automated data aggregation methodology for SJC gold, Petrolimex fuel, LPG gas, and EVN electricity tariffs.',
+    'desc.disclaimer': 'Important disclaimer regarding commodity price snapshots and AI-generated financial briefings on Financial News.',
+    'desc.privacy': 'Privacy policy, local browser preferences, and user data protection at Financial News.',
 
     'gold.code': 'Code',
     'gold.name': 'Product Name',
