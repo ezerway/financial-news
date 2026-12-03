@@ -138,6 +138,10 @@
   - [x] Extend `link-redirect.ts` with `ref` (platform) & `pid` (post/reel ID) tracking parameters and pass `{ ref: 'fb', pid: post.id }` in `fb-automation.ts`.
   - [x] Upgrade `RedirectBridge.astro` with non-blocking `navigator.sendBeacon` click tracking (`PUBLIC_CLICK_TRACK_URL`) and contextual "Đọc nhanh bản tóm tắt AI" CTA when `?pid=` matches a synced article.
   - [x] Sync published 9:16 social reels via `GET /api/public/feed` -> `scripts/sync-news.mjs` and build `/videos/` & `/en/videos/` hub (`VideoHubView.astro`).
+- [x] Phase 3 Two-Way Data & Widget Bridge (`financial-news` → `news-financial-tool`):
+  - [x] Create static JSON API `/api/latest.json` (`src/pages/api/latest.json.ts`) exporting live Gold, Petrolimex Fuel, and Gas rates with day-before diffs and 9:16 widget URLs; list in `llms.txt`.
+  - [x] Add `src/services/market-rates.ts` in `news-financial-tool` (30m cached fetcher) and inject official Ground-Truth prices into `ai-generator.ts` prompts for gold/oil/gas trends.
+  - [x] Create `scripts/capture-price-widget.ts` (`pnpm widget:capture -- --type=gold|oil|gas`) in `news-financial-tool` to record 1080×1920 9:16 price widgets into MP4 Reels drafts.
 - [ ] Implement automated data scraper cron script to write daily folders into `./databases/YYYY-MM-DD/`.
 - [ ] Add export tools (CSV / Excel export) on `CalendarTable` component.
 - [x] Implement percentage change indicators (+/- %) comparing current day prices to previous day.

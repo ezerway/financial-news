@@ -210,6 +210,10 @@ To eliminate Astro SSG out-of-memory errors (`Exit Code 134`) and oversized stat
   - `news-financial-tool` stores outbound clicks in SQLite `click_analytics` via `POST /api/public/track-click` and exposes admin reporting at `GET /api/analytics/clicks`.
   - `link-redirect.ts` appends `&ref=[platform]&pid=[post_id]`; `RedirectBridge.astro` dispatches `navigator.sendBeacon` to `PUBLIC_CLICK_TRACK_URL` and surfaces an in-page AI summary CTA when `pid` matches a synced news article.
   - `/videos/` and `/en/videos/` showcase live 9:16 price widgets and synced multi-platform short videos (FB Reels, TikTok, YouTube Shorts, Zalo Video).
+- **Two-Way Ground-Truth API & Daily Widget Capture (Phase 3)**:
+  - `financial-news` publishes `/api/latest.json` at build time with official Gold, Oil, and Gas prices + day-before diffs + widget URLs.
+  - `news-financial-tool` consumes `/api/latest.json` via `src/services/market-rates.ts` to inject verified prices into `ai-generator.ts` prompts.
+  - `news-financial-tool` provides `pnpm widget:capture -- --type=gold|oil|gas` (`scripts/capture-price-widget.ts`) to capture `financial-news` 1080×1920 widgets into H.264 MP4 Reels drafts ready for 4-channel publishing.
 
 
 

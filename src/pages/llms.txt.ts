@@ -29,6 +29,7 @@ export const GET: APIRoute = ({ site }) => {
 ## Additional Resources & Data Feeds
 
 - [RSS Feed](${siteOrigin}/rss.xml): RSS 2.0 feed of latest financial news briefings and daily commodity price updates.
+- [Latest Prices JSON API](${siteOrigin}/api/latest.json): Machine-readable JSON snapshot of today's Gold, Petrolimex Fuel, and Gas prices with day-before changes.
 - [Full Data Snapshot](${siteOrigin}/llms-full.txt): Complete, raw text data snapshots of latest gold, fuel, and gas price tables.
 - [Sitemap Index](${siteOrigin}/sitemap-index.xml): XML Sitemap index of all published routes.
 `.trim();
