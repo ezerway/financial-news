@@ -1,9 +1,74 @@
 import { defineCollection } from 'astro:content';
+import type { Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { glob } from 'astro/loaders';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const DATABASES_DIR = path.resolve(process.cwd(), 'databases');
+const DATE_DIR_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Windowed Astro Content Loader:
+ * Loads only the latest `maxDays` snapshots per model into Astro's Content Store,
+ * keeping build RAM low and preventing .astro/data-store.json bloat.
+ * Older historical dates are served on-demand from /data/{model}/{YYYY-MM}.json.
+ */
+function windowedJsonLoader(model: string, maxDays: number): Loader {
+    return {
+        name: `windowed-${model}-loader`,
+        async load({ store, parseData, logger }) {
+            store.clear();
+
+            if (!fs.existsSync(DATABASES_DIR)) {
+                logger.warn(`Databases directory not found at ${DATABASES_DIR}`);
+                return;
+            }
+
+            const dateFolders = fs
+                .readdirSync(DATABASES_DIR, { withFileTypes: true })
+                .filter((entry) => entry.isDirectory() && DATE_DIR_REGEX.test(entry.name))
+                .map((entry) => entry.name)
+                .sort();
+
+            const matchingFiles: { date: string; file: string; fullPath: string }[] = [];
+            for (const date of dateFolders) {
+                const modelDir = path.join(DATABASES_DIR, date, model);
+                if (!fs.existsSync(modelDir)) continue;
+                const files = fs
+                    .readdirSync(modelDir)
+                    .filter((f) => f.endsWith('.json'))
+                    .sort();
+                if (files.length > 0) {
+                    const latestFile = files[files.length - 1];
+                    matchingFiles.push({
+                        date,
+                        file: latestFile,
+                        fullPath: path.join(modelDir, latestFile),
+                    });
+                }
+            }
+
+            const windowed = matchingFiles.slice(-maxDays);
+
+            for (const entry of windowed) {
+                try {
+                    const raw = JSON.parse(fs.readFileSync(entry.fullPath, 'utf8'));
+                    const timeSlug = entry.file.replace(/\.json$/i, '').replace(/[:.]/g, '');
+                    const id = `${entry.date}/${model}/${timeSlug}`;
+                    const data = await parseData({ id, data: raw });
+                    store.set({ id, data });
+                } catch (err) {
+                    logger.warn(`Failed to load ${entry.fullPath}: ${(err as Error).message}`);
+                }
+            }
+
+            logger.info(`Loaded ${windowed.length}/${matchingFiles.length} recent ${model} snapshots`);
+        },
+    };
+}
 
 const gold = defineCollection({
-    loader: glob({ pattern: '**/gold/*.json', base: './databases' }),
+    loader: windowedJsonLoader('gold', 35),
     schema: z.array(
         z.object({
             masp: z.string(),
@@ -15,7 +80,7 @@ const gold = defineCollection({
 });
 
 const oil = defineCollection({
-    loader: glob({ pattern: '**/oil/*.json', base: './databases' }),
+    loader: windowedJsonLoader('oil', 35),
     schema: z.array(
         z.object({
             id: z.number(),
@@ -31,7 +96,7 @@ const oil = defineCollection({
 });
 
 const gas = defineCollection({
-    loader: glob({ pattern: '**/gas/*.json', base: './databases' }),
+    loader: windowedJsonLoader('gas', 35),
     schema: z.array(
         z.object({
             id: z.number(),

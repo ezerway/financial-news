@@ -178,6 +178,21 @@ To retain domain authority, capture outbound traffic analytics, and boost on-sit
 - **Slider Widget Text Wrap Prevention (`FuelSlider.astro`)**:
   - Summary table columns (`.col-v1`, `.col-v2`) and rows (`.row-v1`, `.row-v2`) apply `white-space: nowrap; flex-shrink: 0;` and calibrated 30% width (paired with `flex: 1` on product title column) to prevent Zone 1 / Zone 2 text from breaking across multiple lines.
 
+---
+
+## 9. Windowed Content Loading & Monthly JSON Archive Architecture
+
+To eliminate Astro SSG out-of-memory errors (`Exit Code 134`) and oversized static HTML bundles as `./databases/` grows indefinitely:
+- **Windowed Astro Content Loader (`src/content.config.ts`)**:
+  - Replaces unbounded `glob()` loading with a custom `windowedJsonLoader(model, maxDays)` that loads only the latest 35 snapshots for `gold`/`oil`/`gas` (sufficient for 30-day charts and day-before diffs) into Astro's Content Store.
+- **Monthly Static JSON Archives (`scripts/build-archives.mjs`)**:
+  - Runs automatically on `predev` and `prebuild` (`package.json`).
+  - Streams all historical `./databases/YYYY-MM-DD/{model}/*.json` files chronologically, computes day-before comparisons (`gold`, `oil`, `gas`), and writes compact monthly JSON files to `public/data/{model}/{YYYY-MM}.json` (gitignored, automatically copied to `dist/data/`).
+- **Lazy-Loading Calendar (`src/components/CalendarTable.astro` & `src/libs/databaseMeta.ts`)**:
+  - `getAllAvailableDates(model)` indexes all historical `YYYY-MM-DD` dates via directory listing without reading JSON payloads.
+  - SSR pre-renders only the latest date's `<Table>` for instant FCP and SEO indexing.
+  - Clicking any historical date on the calendar lazy-fetches `/data/{model}/{YYYY-MM}.json`, caches the month in memory (`Map`), and renders the table dynamically with identical formatting and diff badges.
+
 
 
 

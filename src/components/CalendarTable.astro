@@ -1,27 +1,49 @@
 ---
 import Table from "./Table.astro";
 import { useTranslations } from "@/i18n/ui";
+import { getAllAvailableDates } from "@libs/databaseMeta";
 
 interface Props {
 	header?: Record<string, any>[];
 	items: any[];
+	model?: "gold" | "oil" | "gas";
 	description?: string;
 	note?: string;
 	widget?: string;
 }
 
-const { items, header, description, note, widget } = Astro.props;
+const { items, header, model, description, note, widget } = Astro.props;
 const currentLocale = (Astro.currentLocale || "vi") as "vi" | "en";
 const t = useTranslations(currentLocale);
 
-// Pass minimal data to client about which dates have records
-// Ensure it works nicely if items have identical dates (uniques only)
-const availableDates = [...new Set(items.map((i) => i.date))];
+const sortedItems = [...items].sort((a, b) =>
+	a.date > b.date ? 1 : a.date < b.date ? -1 : 0,
+);
+
+const allArchiveDates = model ? getAllAvailableDates(model) : [];
+const itemDates = [...new Set(sortedItems.map((i) => i.date))];
+const availableDates =
+	allArchiveDates.length > 0
+		? [...new Set([...allArchiveDates, ...itemDates])].sort()
+		: itemDates;
+
+// When backed by monthly JSON archives, only pre-render the latest date in HTML
+// to keep static HTML tiny (< 100KB) and instant FCP. Older dates lazy-load on click.
+const ssrItems =
+	model && sortedItems.length > 0
+		? [sortedItems[sortedItems.length - 1]]
+		: sortedItems;
 ---
 
 <calendar-widget
 	data-dates={JSON.stringify(availableDates)}
 	data-locale={currentLocale}
+	data-model={model || ""}
+	data-header={JSON.stringify(header || [])}
+	data-description={description || ""}
+	data-note={note || ""}
+	data-widget={widget || ""}
+	data-records-for={t("calendar.recordsFor")}
 >
 	<div
 		class="md:grid md:grid-cols-2 md:divide-x md:divide-gray-200 dark:md:divide-white/10"
@@ -81,20 +103,48 @@ const availableDates = [...new Set(items.map((i) => i.date))];
 
 		<!-- Table Section -->
 		<section class="mt-12 md:mt-0 md:pl-14">
-			{
-				items.map((item) => (
-					<div class="table-container hidden" data-date={item.date}>
-						<Table
-							items={item.data}
-							header={header}
-							description={description}
-							note={note}
-							title={`${t("calendar.recordsFor")} ${item.date}`}
-							widget={widget}
-						/>
-					</div>
-				))
-			}
+			<div id="tables-host">
+				{
+					ssrItems.map((item, idx) => (
+						<div
+							class={`table-container ${idx === ssrItems.length - 1 ? "" : "hidden"}`}
+							data-date={item.date}
+						>
+							<Table
+								items={item.data}
+								header={header}
+								description={description}
+								note={note}
+								title={`${t("calendar.recordsFor")} ${item.date}`}
+								widget={widget}
+							/>
+						</div>
+					))
+				}
+			</div>
+			<div
+				id="loading-state"
+				class="hidden items-center justify-center gap-2 py-12 text-sm text-gray-500 dark:text-gray-400"
+			>
+				<svg
+					class="size-5 animate-spin text-indigo-600 dark:text-indigo-400"
+					fill="none"
+					viewBox="0 0 24 24"
+				>
+					<circle
+						class="opacity-25"
+						cx="12"
+						cy="12"
+						r="10"
+						stroke="currentColor"
+						stroke-width="4"></circle>
+					<path
+						class="opacity-75"
+						fill="currentColor"
+						d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+				</svg>
+				<span>{currentLocale === "en" ? "Loading records..." : "Đang tải dữ liệu..."}</span>
+			</div>
 			<p
 				id="empty-state"
 				class="text-sm text-gray-500 dark:text-gray-400 text-center py-8 hidden"
@@ -108,29 +158,209 @@ const availableDates = [...new Set(items.map((i) => i.date))];
 <script>
 	class CalendarWidget extends HTMLElement {
 		connectedCallback() {
-			// Read data passed from the server
-			const availableDates = JSON.parse(this.dataset.dates || "[]");
-			const locale = this.dataset.locale === "vi" ? "vi-VN" : "en-US";
+			const availableDates: string[] = JSON.parse(this.dataset.dates || "[]");
+			const availableDatesSet = new Set(availableDates);
+			const localeCode = this.dataset.locale === "en" ? "en-US" : "vi-VN";
+			const model = this.dataset.model || "";
+			const headerConfig: { key: string; label: string }[] = JSON.parse(
+				this.dataset.header || "[]",
+			);
+			const description = this.dataset.description || "";
+			const note = this.dataset.note || "";
+			const widget = this.dataset.widget || "";
+			const recordsForLabel = this.dataset.recordsFor || "Dữ liệu ngày";
 
 			// DOM Elements
 			const titleEl = this.querySelector("#calendar-title")!;
 			const prevBtn = this.querySelector("#prev-month")!;
 			const nextBtn = this.querySelector("#next-month")!;
 			const gridEl = this.querySelector("#calendar-grid")!;
-			const tables = this.querySelectorAll(
-				".table-container",
-			) as NodeListOf<HTMLElement>;
+			const tablesHost = this.querySelector("#tables-host")!;
+			const loadingState = this.querySelector("#loading-state");
 			const emptyState = this.querySelector("#empty-state");
+
+			// In-memory monthly JSON cache: YYYY-MM -> { YYYY-MM-DD: rows[] }
+			const monthCache = new Map<string, Record<string, any[]>>();
+			let activeRequestId = 0;
+
+			const formatValue = (val: any): string => {
+				if (typeof val === "number") {
+					return val.toLocaleString(localeCode);
+				}
+				if (typeof val === "string") {
+					const trimmed = val.trim();
+					if (/^\d+$/.test(trimmed)) {
+						const num = Number(trimmed);
+						if (Number.isFinite(num)) {
+							return num.toLocaleString(localeCode);
+						}
+					}
+					return val;
+				}
+				return val == null ? "" : String(val);
+			};
+
+			const buildTableContainer = (dateStr: string, rows: any[]): HTMLElement => {
+				const headers =
+					headerConfig.length > 0
+						? headerConfig
+						: Object.keys(rows[0] || {}).map((k) => ({ key: k, label: k }));
+
+				const wrapper = document.createElement("div");
+				wrapper.className = "table-container";
+				wrapper.dataset.date = dateStr;
+
+				const titleText = `${recordsForLabel} ${dateStr}`;
+				const titleInner = widget
+					? `<a href="${widget}">${titleText}</a>`
+					: titleText;
+
+				const headerHtml = headers
+					.map((h, idx) => {
+						const cls = !idx
+							? "py-3 pr-3 pl-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-600 sm:pl-3 dark:text-gray-300 whitespace-nowrap"
+							: "px-3 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-300 whitespace-nowrap";
+						return `<th scope="col" class="${cls}">${h.label}</th>`;
+					})
+					.join("");
+
+				const bodyHtml = rows
+					.map((item) => {
+						const cells = headers
+							.map((h, idx) => {
+								const tdCls = !idx
+									? "py-3.5 pr-3 pl-4 text-sm font-medium whitespace-nowrap text-gray-900 sm:pl-3 dark:text-white"
+									: "px-3 py-3.5 text-sm whitespace-nowrap text-gray-600 dark:text-gray-300";
+								const diff = item[`${h.key}_diff`];
+								const isDiffNumber = typeof diff === "number" && diff !== 0;
+								const diffBadge = isDiffNumber
+									? `<span class="inline-flex items-center text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${
+											diff > 0
+												? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 dark:bg-emerald-400/10"
+												: "bg-rose-500/10 text-rose-600 dark:text-rose-400 dark:bg-rose-400/10"
+										}">${diff > 0 ? "▲ +" : "▼ "}${formatValue(diff)}</span>`
+									: "";
+
+								return `<td class="${tdCls}"><div class="inline-flex items-center gap-1.5"><span>${formatValue(item[h.key])}</span>${diffBadge}</div></td>`;
+							})
+							.join("");
+						return `<tr class="transition-colors hover:bg-indigo-50/40 dark:hover:bg-white/[0.04]">${cells}</tr>`;
+					})
+					.join("");
+
+				const descHtml = description
+					? `<p class="mt-1 text-xs text-gray-500 dark:text-gray-400">${description}</p>`
+					: "";
+
+				const noteHtml = note
+					? `<div class="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 dark:border-white/10"><div><p class="mt-1 text-xs text-gray-500 dark:text-gray-400">${note}</p></div></div>`
+					: "";
+
+				wrapper.innerHTML = `
+					<div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs transition hover:shadow-md dark:border-white/10 dark:bg-gray-900/90">
+						<div class="mb-4 flex items-center justify-between border-b border-gray-100 pb-3 dark:border-white/10">
+							<div>
+								<h2 class="flex items-center gap-2 text-base font-bold text-gray-900 dark:text-white">
+									<span class="size-2 rounded-full bg-indigo-600 dark:bg-indigo-400"></span>
+									${titleInner}
+								</h2>
+								${descHtml}
+							</div>
+						</div>
+						<div class="flow-root">
+							<div class="-mx-2 overflow-x-auto">
+								<div class="inline-block min-w-full align-middle px-2">
+									<table class="min-w-full divide-y divide-gray-200 dark:divide-white/10">
+										<thead>
+											<tr class="bg-gray-50/80 dark:bg-white/[0.03]">${headerHtml}</tr>
+										</thead>
+										<tbody class="divide-y divide-gray-100 dark:divide-white/5">${bodyHtml}</tbody>
+									</table>
+								</div>
+							</div>
+						</div>
+						${noteHtml}
+					</div>
+				`;
+
+				return wrapper;
+			};
+
+			const showDateTable = async (selectedStr: string) => {
+				const reqId = ++activeRequestId;
+				const containers = tablesHost.querySelectorAll(
+					".table-container",
+				) as NodeListOf<HTMLElement>;
+
+				let existing: HTMLElement | null = null;
+				containers.forEach((el) => {
+					if (el.dataset.date === selectedStr) {
+						existing = el;
+					} else {
+						el.classList.add("hidden");
+					}
+				});
+
+				if (existing) {
+					(existing as HTMLElement).classList.remove("hidden");
+					loadingState?.classList.add("hidden");
+					loadingState?.classList.remove("flex");
+					emptyState?.classList.add("hidden");
+					return;
+				}
+
+				if (!model || !availableDatesSet.has(selectedStr)) {
+					loadingState?.classList.add("hidden");
+					loadingState?.classList.remove("flex");
+					emptyState?.classList.remove("hidden");
+					return;
+				}
+
+				emptyState?.classList.add("hidden");
+				loadingState?.classList.remove("hidden");
+				loadingState?.classList.add("flex");
+
+				const monthKey = selectedStr.slice(0, 7);
+				let monthData = monthCache.get(monthKey);
+
+				if (!monthData) {
+					try {
+						const res = await fetch(`/data/${model}/${monthKey}.json`);
+						if (res.ok) {
+							monthData = await res.json();
+							if (monthData) {
+								monthCache.set(monthKey, monthData);
+							}
+						}
+					} catch (err) {
+						console.error("Failed to fetch archive:", err);
+					}
+				}
+
+				// Ignore stale responses if user clicked another date
+				if (reqId !== activeRequestId) return;
+
+				loadingState?.classList.add("hidden");
+				loadingState?.classList.remove("flex");
+
+				const rows = monthData?.[selectedStr];
+				if (Array.isArray(rows) && rows.length > 0) {
+					const container = buildTableContainer(selectedStr, rows);
+					tablesHost.appendChild(container);
+					emptyState?.classList.add("hidden");
+				} else {
+					emptyState?.classList.remove("hidden");
+				}
+			};
 
 			let today = new Date();
 			today.setHours(0, 0, 0, 0);
 
-			// If no dates available, just default to today
-			// Else, select the latest available date
 			let maxDate = today;
 			if (availableDates.length > 0) {
 				const sorted = [...availableDates].sort();
-				maxDate = new Date(sorted[sorted.length - 1]);
+				const [y, m, d] = sorted[sorted.length - 1].split("-").map(Number);
+				maxDate = new Date(y, m - 1, d);
 			}
 
 			let selectedDate = new Date(maxDate.getTime());
@@ -140,36 +370,32 @@ const availableDates = [...new Set(items.map((i) => i.date))];
 				1,
 			);
 
+			const formatYMD = (d: Date) => {
+				const y = d.getFullYear();
+				const m = String(d.getMonth() + 1).padStart(2, "0");
+				const day = String(d.getDate()).padStart(2, "0");
+				return `${y}-${m}-${day}`;
+			};
+
 			const render = () => {
-				// Format Title (e.g. "Tháng 3 2026" or "March 2026")
-				titleEl.textContent = currentMonth.toLocaleString(locale, {
+				titleEl.textContent = currentMonth.toLocaleString(localeCode, {
 					month: "long",
 					year: "numeric",
 				});
 
-				// Clear current calendar grid
 				gridEl.innerHTML = "";
 
 				const year = currentMonth.getFullYear();
 				const month = currentMonth.getMonth();
 
-				// Start generating days from the first visible pad day
 				let startDate = new Date(year, month, 1);
 				let dayOfWeek = startDate.getDay();
-				let offset = dayOfWeek === 0 ? 6 : dayOfWeek - 1; // Map Sun=0->6, Mon=1->0
+				let offset = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
 				startDate.setDate(startDate.getDate() - offset);
-
-				const formatYMD = (d: Date) => {
-					const y = d.getFullYear();
-					const m = String(d.getMonth() + 1).padStart(2, "0");
-					const day = String(d.getDate()).padStart(2, "0");
-					return `${y}-${m}-${day}`;
-				};
 
 				const todayStr = formatYMD(today);
 				const selectedStr = formatYMD(selectedDate);
 
-				// Create 42 days (6 weeks)
 				for (let i = 0; i < 42; i++) {
 					const d = new Date(startDate);
 					d.setDate(d.getDate() + i);
@@ -179,9 +405,8 @@ const availableDates = [...new Set(items.map((i) => i.date))];
 					const isToday = formatStr === todayStr;
 					const isSelected = formatStr === selectedStr;
 					const isFirstLine = i < 7;
-					const hasData = availableDates.includes(formatStr);
+					const hasData = availableDatesSet.has(formatStr);
 
-					// Wrapper <div>
 					const div = document.createElement("div");
 					div.className =
 						"py-2 not-data-first-line:border-t not-data-first-line:border-gray-200 dark:not-data-first-line:border-white/10";
@@ -189,11 +414,8 @@ const availableDates = [...new Set(items.map((i) => i.date))];
 						div.setAttribute("data-first-line", "true");
 					}
 
-					// The <button>
 					const btn = document.createElement("button");
 					btn.type = "button";
-
-					// Standard Tailwind class blob for state toggles
 					btn.className =
 						"mx-auto flex size-8 items-center justify-center rounded-full transition " +
 						"not-data-is-selected:not-data-is-today:not-data-is-current-month:text-gray-400 " +
@@ -212,14 +434,12 @@ const availableDates = [...new Set(items.map((i) => i.date))];
 						"dark:not-data-is-selected:data-is-today:text-indigo-400 " +
 						"dark:data-is-selected:data-is-today:bg-indigo-500";
 
-					// State attributes toggled based on the calendar iteration
 					if (isCurrentMonth)
 						btn.setAttribute("data-is-current-month", "true");
 					if (isToday) btn.setAttribute("data-is-today", "true");
 					if (isSelected)
 						btn.setAttribute("data-is-selected", "true");
 
-					// Highlight dates that actually have data visually distinct (e.g. underline or ring)
 					if (hasData && !isSelected) {
 						btn.classList.add(
 							"ring-2",
@@ -236,10 +456,8 @@ const availableDates = [...new Set(items.map((i) => i.date))];
 					btn.appendChild(time);
 					div.appendChild(btn);
 
-					// Click triggers state update
 					btn.addEventListener("click", () => {
 						selectedDate = new Date(d.getTime());
-						// optional: snap current view to the selected month
 						currentMonth = new Date(
 							selectedDate.getFullYear(),
 							selectedDate.getMonth(),
@@ -251,27 +469,9 @@ const availableDates = [...new Set(items.map((i) => i.date))];
 					gridEl.appendChild(div);
 				}
 
-				// Show matching table, hide others
-				let foundAny = false;
-				tables.forEach((t) => {
-					if (t.dataset.date === selectedStr) {
-						t.classList.remove("hidden");
-						foundAny = true;
-					} else {
-						t.classList.add("hidden");
-					}
-				});
-
-				if (emptyState) {
-					if (foundAny) {
-						emptyState.classList.add("hidden");
-					} else {
-						emptyState.classList.remove("hidden");
-					}
-				}
+				showDateTable(selectedStr);
 			};
 
-			// Nav button events
 			prevBtn.addEventListener("click", () => {
 				currentMonth.setMonth(currentMonth.getMonth() - 1);
 				render();
@@ -282,11 +482,9 @@ const availableDates = [...new Set(items.map((i) => i.date))];
 				render();
 			});
 
-			// Initial render iteration
 			render();
 		}
 	}
 
-	// Register Web Component with browser
 	customElements.define("calendar-widget", CalendarWidget);
 </script>

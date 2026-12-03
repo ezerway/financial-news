@@ -121,6 +121,11 @@
 ---
 
 ## Phase 8: Backlog & Future Improvements
+- [x] Optimize Astro SSG build performance & solve OOM (Windowed Content Loader + Monthly JSON Archives):
+  - [x] Replace unbounded `glob()` loader in `src/content.config.ts` with `windowedJsonLoader` (loads latest 35 days for `gold`/`oil`/`gas`).
+  - [x] Create `scripts/build-archives.mjs` (`prebuild`/`predev`) generating monthly static JSON archives in `public/data/{model}/{YYYY-MM}.json` (gitignored, copied to `dist/data/`).
+  - [x] Create `src/libs/databaseMeta.ts` (`getAllAvailableDates`) for O(N) directory-only date indexing without JSON parsing.
+  - [x] Upgrade `src/components/CalendarTable.astro` to pre-render only the latest date in SSR HTML and lazy-fetch older months from `/data/{model}/{YYYY-MM}.json` with in-memory caching.
 - [ ] Add RSS / Atom feed generator for daily gold and fuel price updates.
 - [ ] Implement automated data scraper cron script to write daily folders into `./databases/YYYY-MM-DD/`.
 - [ ] Add export tools (CSV / Excel export) on `CalendarTable` component.
