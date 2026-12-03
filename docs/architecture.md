@@ -72,29 +72,51 @@ finance/
 │   ├── architecture.md
 │   ├── task.md
 │   └── implementation_plan.md
+├── scripts/                # Prebuild & integration scripts
+│   ├── build-archives.mjs  # Generates monthly static JSON archives in public/data/
+│   └── sync-news.mjs       # Syncs published articles & reels from news-financial-tool
 ├── src/
 │   ├── assets/             # SVGs and images
 │   ├── components/         # Reusable Astro components
-│   │   ├── CalendarTable.astro
-│   │   ├── Chart.astro
-│   │   ├── Prose.astro
-│   │   ├── Table.astro
-│   │   └── Welcome.astro
+│   │   ├── CalendarTable.astro      # Lazy-loading calendar & table switcher
+│   │   ├── Chart.astro              # Highcharts client wrapper
+│   │   ├── ElectricCalculator.astro # EVN 6-tier bill estimator
+│   │   ├── FuelCalculator.astro     # Fuel fill-up cost estimator
+│   │   ├── FuelSlider.astro         # 1080x1920 Petrolimex 9:16 video widget
+│   │   ├── GasSlider.astro          # 1080x1920 Gas 9:16 video widget
+│   │   ├── GoldCalculator.astro     # Gold Tael/Mace/Phan converter
+│   │   ├── GoldSlider.astro         # 1080x1920 Gold 9:16 video widget
+│   │   ├── MarketTicker.astro       # Top market ticker bar
+│   │   ├── NewsDetailView.astro     # Editorial article detail + live price cross-links
+│   │   ├── NewsListView.astro       # Editorial news listing + client filters
+│   │   ├── Prose.astro              # Markdown typography wrapper
+│   │   ├── RedirectBridge.astro     # Smart /go/ bridge with beacon & AI CTA
+│   │   ├── Table.astro              # Data table with diff badges, search & CSV export
+│   │   └── VideoHubView.astro       # Multi-platform 9:16 short-video showcase
 │   ├── layouts/
-│   │   └── Layout.astro    # Navigation navbar, dark theme shell
+│   │   ├── Layout.astro             # Navigation, dark/light toggle, SEO & JSON-LD shell
+│   │   └── BlankLayout.astro        # Minimal layout for 1080x1920 widgets
 │   ├── libs/
-│   │   └── commonTransformer.ts  # Date parsing & Highcharts series formatter
+│   │   ├── commonTransformer.ts     # Date parsing, comparison diffs & Highcharts series
+│   │   └── databaseMeta.ts          # Fast directory-only historical date indexer
 │   ├── pages/
-│   │   ├── index.astro     # Main Dashboard (Gold + Oil overview)
-│   │   ├── gold.astro      # Gold analytics page
-│   │   ├── oil.astro       # Petroleum analytics page
-│   │   ├── gas.astro       # Gas analytics page
-│   │   └── electric.astro  # Electricity markdown reader page
+│   │   ├── api/latest.json.ts       # Static ground-truth JSON API for AI tool
+│   │   ├── go/index.astro           # Smart redirect bridge (+ /en/go/)
+│   │   ├── news/                    # Editorial news index & [slug] pages (+ /en/news/)
+│   │   ├── videos/index.astro       # Short videos hub (+ /en/videos/)
+│   │   ├── rss.xml.ts               # RSS 2.0 feed
+│   │   ├── llms.txt.ts              # LLM discovery index
+│   │   ├── llms-full.txt.ts         # Full markdown data snapshot
+│   │   ├── index.astro              # Main Dashboard (+ /en/)
+│   │   ├── gold.astro               # Gold analytics & widget (+ /en/gold)
+│   │   ├── oil.astro                # Petroleum analytics & widget (+ /en/oil)
+│   │   ├── gas.astro                # Gas analytics & widget (+ /en/gas)
+│   │   └── electric.astro           # Electricity reader & calculator (+ /en/electric)
 │   ├── styles/
-│   │   └── global.css      # CSS entrypoint with Tailwind directives
-│   └── content.config.ts   # Astro collection schemas & glob loaders
-├── astro.config.mjs        # Astro configuration file
-├── package.json            # Node dependencies and build scripts
+│   │   └── global.css               # Tailwind CSS v4 + class-based dark variant
+│   └── content.config.ts            # Windowed Astro collection loaders & Zod schemas
+├── astro.config.mjs        # Astro configuration (trailingSlash: 'always', i18n, sitemap)
+├── package.json            # Node dependencies and prebuild/build scripts
 └── tsconfig.json           # TypeScript configuration with path aliases (@/*)
 ```
 
@@ -148,8 +170,16 @@ Data is stored hierarchically in `./databases/YYYY-MM-DD/<collection>/<filename>
   }
   ```
 
-### 4.4 Electricity Collection (`electric`)
+### 4.4 News Collection (`news`)
+- **Loader:** `windowedNewsLoader(200)` reading `./databases/YYYY-MM-DD/news/*.json` synced from `news-financial-tool` (`GET /api/public/feed`).
+- **Schema:** `id`, `slug`, `title`, `summary`, `content`, `geo`, `language`, `category`, `approx_traffic`, `related_commodity`, `sources`, `social_links`, `published_at`.
+
+### 4.5 Electricity Collection (`electric`)
 - Loaded via `import.meta.glob("@databases/*/electric/*.md")` for rendering compiled HTML content.
+
+### 4.6 Windowed Loading & Monthly JSON Archives
+- `src/content.config.ts` uses `windowedJsonLoader(model, 35)` for `gold`, `oil`, and `gas` to keep Astro's Content Store lightweight (~2s builds).
+- `scripts/build-archives.mjs` builds compact monthly JSON files in `public/data/{model}/{YYYY-MM}.json` (copied to `dist/data/`), which `CalendarTable.astro` lazy-fetches on demand with in-memory caching.
 
 ---
 
@@ -171,7 +201,7 @@ Data is stored hierarchically in `./databases/YYYY-MM-DD/<collection>/<filename>
 
 The project deploys automatically to CloudPanel VPS via GitHub Actions (`.github/workflows/deploy.yml`):
 
-1. **Trigger:** `push` on branch `main` or manual `workflow_dispatch`.
-2. **Environment:** Node 24 with pnpm `11.2.2` frozen lockfile, `NODE_OPTIONS="--max-old-space-size=6144"`, and `ASTRO_TELEMETRY_DISABLED="1"`.
-3. **Build:** Executes `pnpm run build` outputting static web files to `./dist/`.
+1. **Trigger:** `push` on branch `main`, `repository_dispatch` (`types: [news-updated]` from `news-financial-tool`), or manual `workflow_dispatch`.
+2. **Environment:** Node 24 with pnpm `11.2.2` frozen lockfile, `NODE_OPTIONS="--max-old-space-size=6144"`, `ASTRO_TELEMETRY_DISABLED="1"`, and optional integration secrets (`NEWS_TOOL_FEED_URL`, `NEWS_TOOL_API_KEY`, `PUBLIC_CLICK_TRACK_URL`).
+3. **Build:** Executes `pnpm run build` (`sync-news` → `build-archives` → `astro build`) outputting static web files to `./dist/`.
 4. **Deploy:** Uses `burnett01/rsync-deployments@v9` with flags `-rlptDvz --delete --no-perms --omit-dir-times` to sync `./dist/` to remote path `/home/ezerway-financial-news/htdocs/financial-news.ezerway.com/public`.

@@ -33,23 +33,34 @@ Financial asset prices such as gold standard rates and fuel costs fluctuate dail
 
 ## 4. Product Features & Scope
 
-### 4.1 Dashboard Overview (`/`)
-- Summary landing page showcasing current day/latest price tables for Gold and Petroleum.
-- Quick navigation header for switching between commodity views.
+### 4.1 Dashboard Overview (`/`, `/en/`)
+- Market Ticker bar displaying headline Gold SJC, RON 95, E5 RON 92, and Gas 12kg rates with day-before comparison badges (`▲`/`▼`).
+- Latest AI financial news briefing cards linking to `/news/`.
+- Summary price tables for Gold, Petroleum, and Gas with inline quick search and UTF-8 CSV export.
 
-### 4.2 Gold Price Tracking (`/gold`)
+### 4.2 Gold Price Tracking (`/gold/`, `/en/gold/`)
 - **Data Attributes:** Product Code (`masp`), Product Name (`tensp`), Buying Price (`giamua`), Selling Price (`giaban`).
+- **Interactive Gold Converter:** Calculate Buy/Sell values and spread by Tael (`Lượng`), Mace (`Chỉ`), or `Phân`.
 - **30-Day Trend Chart:** Multi-line Highcharts interactive chart tracking key gold products (`SJC`, `N24K`, `KB`, `TL`, `PNJ`).
-- **Historical Calendar View:** `CalendarTable` component allowing date selection across historical dataset snapshots.
+- **Lazy-Loading Historical Calendar:** Instant latest-day SSR with on-demand monthly archive fetching.
 
-### 4.3 Petroleum / Fuel Price Analytics (`/oil`)
+### 4.3 Petroleum / Fuel Price Analytics (`/oil/`, `/en/oil/`)
 - **Data Attributes:** Title (`title`), Zone 1 Price (`zone1_price`), Zone 2 Price (`zone2_price`), Effective Date (`date`).
-- **Price Chart:** Interactive line graph tracking top fuel types (`RON 95-V`, `RON 95-III`, `E5 RON 92-II`, `DO 0,05S-II`).
-- **Calendar & Table Matrix:** Tabular listing with date selection.
+- **Interactive Fuel Estimator:** Calculate fill-up cost by fuel type, liters, and pricing zone.
+- **Price Chart & Calendar Matrix:** Interactive 30-day chart with alias normalization and lazy historical lookup.
 
-### 4.4 Electricity Tariff Notices (`/electric`)
-- Markdown-compiled reader parsing regulatory notifications, utility price brackets, and policy documentation.
-- HTML rendering using Astro's `set:html` and Tailwind Typography prose container (`Prose.astro`).
+### 4.4 LPG Gas Price Analytics (`/gas/`, `/en/gas/`)
+- Retail 12kg and commercial 45kg cylinder prices across 34 provinces with quick search, CSV export, and 1080×1920 video widget.
+
+### 4.5 Electricity Tariff Notices (`/electric/`, `/en/electric/`)
+- Interactive **6-Tier Residential EVN Bill Estimator** (incl. 8% VAT).
+- Markdown-compiled reader parsing regulatory notifications and EVN policy circulars (`Prose.astro`).
+
+### 4.6 Editorial News, Short Videos & Smart Redirect (`/news/`, `/videos/`, `/go/`)
+- **Editorial News (`/news/`, `/news/[slug]/`)**: Synced AI financial news from `news-financial-tool` with `NewsArticle` JSON-LD, `/rss.xml`, live commodity cross-links, and `/go/`-wrapped verified sources.
+- **Short Videos Hub (`/videos/`)**: Live 9:16 price widgets and multi-platform social reels (Facebook Reels, TikTok, YouTube Shorts, Zalo Video).
+- **Smart Redirect Bridge (`/go/?to=...&ref=...&pid=...`)**: 5-second branded countdown with protocol validation, click analytics beacon, contextual AI summary CTA, and live market retention cards.
+- **Ground-Truth API (`/api/latest.json`)**: Machine-readable daily commodity JSON feed consumed by `news-financial-tool`.
 
 ---
 
