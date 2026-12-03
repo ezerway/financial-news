@@ -3,6 +3,7 @@ import Layout from "@layouts/Layout.astro";
 import { getCollection } from "astro:content";
 
 import CalendarTable from "@components/CalendarTable.astro";
+import FuelCalculator from "@components/FuelCalculator.astro";
 import {
     toChart,
     toTableItems,
@@ -58,6 +59,7 @@ const chart = toChart(items, "title", "zone1_price", 30, [
 ---
 
 <Layout image="/images/gas-station.svg">
+    <FuelCalculator items={items.at(-1)?.data || []} locale={currentLocale} />
     <div>
         <CalendarTable
             header={[

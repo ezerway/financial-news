@@ -37,10 +37,12 @@ const formatValue = (val: any) => {
 
 <div
 	class="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs transition hover:shadow-md dark:border-white/10 dark:bg-gray-900/90"
+	data-smart-table
+	data-table-title={title || "financial-news"}
 >
 	{
 		title && (
-			<div class="mb-4 flex items-center justify-between border-b border-gray-100 pb-3 dark:border-white/10">
+			<div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-3 dark:border-white/10">
 				<div>
 					<h2 class="flex items-center gap-2 text-base font-bold text-gray-900 dark:text-white">
 						<span class="size-2 rounded-full bg-indigo-600 dark:bg-indigo-400" />
@@ -52,6 +54,24 @@ const formatValue = (val: any) => {
 							set:html={description}
 						/>
 					)}
+				</div>
+				<div class="flex items-center gap-2">
+					{items.length > 5 && (
+						<input
+							type="search"
+							data-table-search
+							placeholder={currentLocale === "en" ? "Filter..." : "Tìm nhanh..."}
+							class="w-32 sm:w-40 rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs text-gray-900 placeholder:text-gray-400 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-gray-800 dark:text-white"
+						/>
+					)}
+					<button
+						type="button"
+						data-table-csv
+						class="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-semibold text-gray-600 transition hover:border-indigo-300 hover:text-indigo-600 dark:border-white/10 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-indigo-500/40 dark:hover:text-indigo-400"
+						title={currentLocale === "en" ? "Export CSV" : "Xuất file CSV"}
+					>
+						CSV ↓
+					</button>
 				</div>
 			</div>
 		)
@@ -145,3 +165,57 @@ const formatValue = (val: any) => {
 		)
 	}
 </div>
+
+<script>
+	if (!(window as any).__fnSmartTableBound) {
+		(window as any).__fnSmartTableBound = true;
+
+		document.addEventListener("input", (e) => {
+			const input = (e.target as HTMLElement)?.closest?.("[data-table-search]") as HTMLInputElement | null;
+			if (!input) return;
+			const card = input.closest("[data-smart-table]");
+			if (!card) return;
+			const q = input.value.trim().toLowerCase();
+			const rows = card.querySelectorAll("tbody tr");
+			rows.forEach((tr) => {
+				const text = (tr.textContent || "").toLowerCase();
+				tr.classList.toggle("hidden", Boolean(q) && !text.includes(q));
+			});
+		});
+
+		document.addEventListener("click", (e) => {
+			const btn = (e.target as HTMLElement)?.closest?.("[data-table-csv]");
+			if (!btn) return;
+			const card = btn.closest("[data-smart-table]") as HTMLElement | null;
+			const table = card?.querySelector("table");
+			if (!card || !table) return;
+
+			const csvRows: string[] = [];
+			table.querySelectorAll("tr").forEach((tr) => {
+				if (tr.classList.contains("hidden")) return;
+				const cols: string[] = [];
+				tr.querySelectorAll("th, td").forEach((cell) => {
+					const val = (cell.textContent || "").replace(/\s+/g, " ").trim().replace(/"/g, '""');
+					cols.push(`"${val}"`);
+				});
+				if (cols.length > 0) csvRows.push(cols.join(","));
+			});
+
+			const blob = new Blob(["\uFEFF" + csvRows.join("\n")], {
+				type: "text/csv;charset=utf-8;",
+			});
+			const url = URL.createObjectURL(blob);
+			const a = document.createElement("a");
+			const slug = (card.dataset.tableTitle || "data")
+				.toLowerCase()
+				.replace(/[^a-z0-9]+/g, "-")
+				.replace(/^-|-$/g, "");
+			a.href = url;
+			a.download = `${slug || "financial-news"}.csv`;
+			document.body.appendChild(a);
+			a.click();
+			document.body.removeChild(a);
+			URL.revokeObjectURL(url);
+		});
+	}
+</script>

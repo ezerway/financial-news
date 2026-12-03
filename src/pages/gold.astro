@@ -3,6 +3,7 @@ import Layout from "@layouts/Layout.astro";
 import { getCollection } from "astro:content";
 
 import CalendarTable from "@components/CalendarTable.astro";
+import GoldCalculator from "@components/GoldCalculator.astro";
 import { toTableItems, toChart, attachComparison } from "@libs/commonTransformer";
 import Chart from "@components/Chart.astro";
 import { useTranslations } from "@/i18n/ui";
@@ -24,6 +25,7 @@ const chart = toChart(items, "masp", "giaban", 30, [
 ---
 
 <Layout image="/images/gold-bars-shiny.svg">
+    <GoldCalculator items={items.at(-1)?.data || []} locale={currentLocale} />
     <CalendarTable
         header={[
             { key: "masp", label: t("gold.code") },

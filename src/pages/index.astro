@@ -2,8 +2,9 @@
 import Layout from "@layouts/Layout.astro";
 import { getCollection } from "astro:content";
 import Table from "@components/Table.astro";
+import MarketTicker from "@components/MarketTicker.astro";
 import { toTableItems, attachComparison } from "@libs/commonTransformer";
-import { useTranslations } from "@/i18n/ui";
+import { useTranslations, getLocalizedPath } from "@/i18n/ui";
 
 const currentLocale = (Astro.currentLocale || "vi") as "vi" | "en";
 const t = useTranslations(currentLocale);
@@ -11,9 +12,66 @@ const t = useTranslations(currentLocale);
 const goldItems = attachComparison(toTableItems(await getCollection("gold"), "gold"), "masp", ["giamua", "giaban"]);
 const oilItems = attachComparison(toTableItems(await getCollection("oil"), "oil"), "title", ["zone1_price", "zone2_price"]);
 const gasItems = attachComparison(toTableItems(await getCollection("gas"), "gas"), "title", ["type_1_price", "type_2_price"]);
+
+const latestGoldRows = goldItems.at(-1)?.data || [];
+const latestOilRows = oilItems.at(-1)?.data || [];
+const latestGasRows = gasItems.at(-1)?.data || [];
+
+let latestNews: any[] = [];
+try {
+	const rawNews = await getCollection("news");
+	latestNews = rawNews
+		.map((e) => e.data)
+		.sort((a, b) => (b.published_at > a.published_at ? 1 : -1))
+		.slice(0, 3);
+} catch {}
 ---
 
 <Layout>
+	<MarketTicker
+		goldRows={latestGoldRows}
+		oilRows={latestOilRows}
+		gasRows={latestGasRows}
+		locale={currentLocale}
+	/>
+
+	{latestNews.length > 0 && (
+		<section class="mb-6">
+			<div class="mb-3 flex items-center justify-between">
+				<h2 class="text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+					{currentLocale === "en" ? "Latest Financial Briefings" : "Tin Nóng Tài Chính Mới Nhất"}
+				</h2>
+				<a
+					href={getLocalizedPath("/news/", currentLocale)}
+					class="text-xs font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400"
+				>
+					{currentLocale === "en" ? "All news →" : "Xem tất cả tin tức →"}
+				</a>
+			</div>
+			<div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+				{latestNews.map((art) => (
+					<a
+						href={getLocalizedPath(`/news/${art.slug}/`, currentLocale)}
+						class="group rounded-2xl border border-gray-200 bg-white p-4 shadow-xs transition hover:border-indigo-300 hover:shadow-md dark:border-white/10 dark:bg-gray-900/90 dark:hover:border-indigo-500/40"
+					>
+						<div class="flex items-center gap-2 text-[10px] font-semibold">
+							<span class="rounded bg-indigo-50 px-1.5 py-0.5 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 uppercase">
+								{art.category || "finance"}
+							</span>
+							<span class="text-gray-400">{art.geo}</span>
+						</div>
+						<h3 class="mt-2 line-clamp-2 text-sm font-bold text-gray-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
+							{art.title}
+						</h3>
+						<p class="mt-1.5 line-clamp-2 text-xs text-gray-500 dark:text-gray-400">
+							{art.summary}
+						</p>
+					</a>
+				))}
+			</div>
+		</section>
+	)}
+
 	<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 		<div>
 			<Table
@@ -24,7 +82,7 @@ const gasItems = attachComparison(toTableItems(await getCollection("gas"), "gas"
 					{ key: "giamua", label: t("gold.buy") },
 					{ key: "giaban", label: t("gold.sell") },
 				]}
-				items={goldItems.at(-1)?.data || []}
+				items={latestGoldRows}
 			/>
 		</div>
 		<div>
@@ -35,7 +93,7 @@ const gasItems = attachComparison(toTableItems(await getCollection("gas"), "gas"
 					{ key: "zone1_price", label: t("oil.zone1") },
 					{ key: "zone2_price", label: t("oil.zone2") },
 				]}
-				items={oilItems.at(-1)?.data || []}
+				items={latestOilRows}
 			/>
 		</div>
 		<div>
@@ -46,7 +104,7 @@ const gasItems = attachComparison(toTableItems(await getCollection("gas"), "gas"
 					{ key: "type_1_price", label: t("gas.type1") },
 					{ key: "type_2_price", label: t("gas.type2") },
 				]}
-				items={gasItems.at(-1)?.data || []}
+				items={latestGasRows}
 			/>
 		</div>
 	</div>

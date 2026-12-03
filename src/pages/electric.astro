@@ -2,6 +2,7 @@
 import Layout from "@layouts/Layout.astro";
 import { filesToItems } from "@libs/commonTransformer";
 import Prose from "@components/Prose.astro";
+import ElectricCalculator from "@components/ElectricCalculator.astro";
 
 const collection = Object.values(
     import.meta.glob("@databases/*/electric/*.md", { eager: true }),
@@ -24,6 +25,7 @@ const sanitizedHtml = contentStr
 ---
 
 <Layout>
+    <ElectricCalculator locale="vi" />
     <Prose>
         <Fragment set:html={sanitizedHtml} />
     </Prose>

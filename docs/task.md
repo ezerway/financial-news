@@ -143,6 +143,11 @@
   - [x] Add `src/services/market-rates.ts` in `news-financial-tool` (30m cached fetcher) and inject official Ground-Truth prices into `ai-generator.ts` prompts for gold/oil/gas trends.
   - [x] Create `scripts/capture-price-widget.ts` (`pnpm widget:capture -- --type=gold|oil|gas`) in `news-financial-tool` to record 1080×1920 9:16 price widgets into MP4 Reels drafts.
 - [ ] Implement automated data scraper cron script to write daily folders into `./databases/YYYY-MM-DD/`.
-- [ ] Add export tools (CSV / Excel export) on `CalendarTable` component.
+- [x] Add export tools (CSV / Excel export) on `Table` / `CalendarTable` component.
+- [x] Phase 4 UI/UX Enhancements & Interactive Calculators:
+  - [x] Add class-based Dark/Light Mode Toggle (`@custom-variant dark`, FOUC-free `<head>` script, `localStorage` persistence) in `Layout.astro` and `global.css`.
+  - [x] Add `MarketTicker.astro` and latest financial news preview section to `/` and `/en/` Dashboards.
+  - [x] Build interactive client-side calculators: `GoldCalculator.astro` (`/gold/`), `FuelCalculator.astro` (`/oil/`), and `ElectricCalculator.astro` (`/electric/`).
+  - [x] Upgrade `Table.astro` with inline Quick Search filter (`> 5` rows) and UTF-8 BOM 1-click CSV export.
 - [x] Implement percentage change indicators (+/- %) comparing current day prices to previous day.
 - [ ] Enhance mobile table horizontal scrolling and accessibility.

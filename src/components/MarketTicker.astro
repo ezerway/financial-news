@@ -1,0 +1,98 @@
+---
+import { getLocalizedPath } from "@/i18n/ui";
+
+interface Props {
+	goldRows: any[];
+	oilRows: any[];
+	gasRows: any[];
+	locale?: "vi" | "en";
+}
+
+const { goldRows = [], oilRows = [], gasRows = [], locale = "vi" } = Astro.props;
+const numLocale = locale === "en" ? "en-US" : "vi-VN";
+
+const sjc =
+	goldRows.find((r) => String(r.masp || "").toUpperCase().includes("SJC")) || goldRows[0];
+const ron95 =
+	oilRows.find((r) => String(r.title || "").includes("95")) || oilRows[0];
+const e5 =
+	oilRows.find((r) => String(r.title || "").includes("92")) || oilRows[1];
+const gasHn =
+	gasRows.find((r) => String(r.title || "").includes("Hà Nội")) || gasRows[0];
+
+const fmt = (v: any) => {
+	if (typeof v === "number") return v.toLocaleString(numLocale);
+	if (typeof v === "string" && /^\d+$/.test(v.trim())) {
+		return Number(v.trim()).toLocaleString(numLocale);
+	}
+	return v || "-";
+};
+
+const tickerItems = [
+	sjc && {
+		label: locale === "en" ? "Gold SJC (Sell)" : "Vàng SJC (Bán)",
+		value: `${fmt(sjc.giaban)}`,
+		diff: sjc.giaban_diff,
+		href: getLocalizedPath("/gold/", locale),
+		dot: "bg-amber-500",
+	},
+	ron95 && {
+		label: ron95.title || "RON 95",
+		value: `${fmt(ron95.zone1_price)} đ`,
+		diff: ron95.zone1_price_diff,
+		href: getLocalizedPath("/oil/", locale),
+		dot: "bg-blue-500",
+	},
+	e5 && {
+		label: e5.title || "E5 RON 92",
+		value: `${fmt(e5.zone1_price)} đ`,
+		diff: e5.zone1_price_diff,
+		href: getLocalizedPath("/oil/", locale),
+		dot: "bg-emerald-500",
+	},
+	gasHn && {
+		label: locale === "en" ? "Gas 12kg (Hanoi)" : "Gas 12kg (Hà Nội)",
+		value: `${fmt(gasHn.type_1_price)} đ`,
+		diff: gasHn.type_1_price_diff,
+		href: getLocalizedPath("/gas/", locale),
+		dot: "bg-orange-500",
+	},
+].filter(Boolean) as {
+	label: string;
+	value: string;
+	diff?: number;
+	href: string;
+	dot: string;
+}[];
+---
+
+{tickerItems.length > 0 && (
+	<div class="mb-6 flex items-center gap-3 overflow-x-auto pb-1">
+		{tickerItems.map((item) => (
+			<a
+				href={item.href}
+				class="flex shrink-0 items-center gap-2.5 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs shadow-2xs transition hover:border-indigo-300 hover:shadow-xs dark:border-white/10 dark:bg-gray-900/90 dark:hover:border-indigo-500/40"
+			>
+				<span class={`size-2 rounded-full ${item.dot}`}></span>
+				<span class="font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap">
+					{item.label}
+				</span>
+				<span class="font-extrabold text-gray-900 dark:text-white whitespace-nowrap">
+					{item.value}
+				</span>
+				{typeof item.diff === "number" && item.diff !== 0 && (
+					<span
+						class={`rounded-full px-1.5 py-0.5 text-[10px] font-bold whitespace-nowrap ${
+							item.diff > 0
+								? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+								: "bg-rose-500/10 text-rose-600 dark:text-rose-400"
+						}`}
+					>
+						{item.diff > 0 ? "▲ +" : "▼ "}
+						{fmt(item.diff)}
+					</span>
+				)}
+			</a>
+		))}
+	</div>
+)}

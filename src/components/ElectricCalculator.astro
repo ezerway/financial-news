@@ -1,0 +1,84 @@
+---
+interface Props {
+	locale?: "vi" | "en";
+}
+
+const { locale = "vi" } = Astro.props;
+const isEn = locale === "en";
+---
+
+<div class="mb-8 rounded-2xl border border-gray-200 bg-white p-5 shadow-xs dark:border-white/10 dark:bg-gray-900/90">
+	<div class="mb-4 flex items-center justify-between border-b border-gray-100 pb-3 dark:border-white/10">
+		<h2 class="flex items-center gap-2 text-base font-bold text-gray-900 dark:text-white">
+			<span class="size-2 rounded-full bg-indigo-600 dark:bg-indigo-400"></span>
+			{isEn ? "EVN Tiered Electricity Bill Estimator" : "Ước Tính Tiền Điện Sinh Hoạt Bậc Thang (EVN)"}
+		</h2>
+		<span class="text-xs text-gray-400">VAT 8%</span>
+	</div>
+
+	<div class="grid grid-cols-1 gap-4 sm:grid-cols-3 items-end">
+		<div>
+			<label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">
+				{isEn ? "Monthly Usage (kWh)" : "Sản lượng điện tiêu thụ (kWh)"}
+			</label>
+			<input
+				id="elec-calc-kwh"
+				type="number"
+				min="0"
+				step="10"
+				value="250"
+				class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-gray-800 dark:text-white"
+			/>
+		</div>
+		<div class="rounded-xl bg-gray-50 px-4 py-2.5 dark:bg-gray-800/70">
+			<div class="text-xs text-gray-500 dark:text-gray-400">
+				{isEn ? "Subtotal (Pre-VAT)" : "Tiền điện (chưa VAT)"}
+			</div>
+			<div id="elec-calc-sub" class="mt-0.5 text-base font-bold text-gray-900 dark:text-white">-</div>
+		</div>
+		<div class="rounded-xl bg-indigo-50/80 px-4 py-2.5 dark:bg-indigo-950/40">
+			<div class="text-xs text-indigo-700 dark:text-indigo-300">
+				{isEn ? "Total Bill (incl. 8% VAT)" : "Tổng thanh toán (gồm 8% VAT)"}
+			</div>
+			<div id="elec-calc-total" class="mt-0.5 text-lg font-extrabold text-indigo-700 dark:text-indigo-300">-</div>
+		</div>
+	</div>
+</div>
+
+<script is:inline define:vars={{ isEn }}>
+(function() {
+	const input = document.getElementById("elec-calc-kwh");
+	const subOut = document.getElementById("elec-calc-sub");
+	const totalOut = document.getElementById("elec-calc-total");
+	if (!input) return;
+
+	// Standard 6-tier residential EVN tariff (VND/kWh)
+	const tiers = [
+		{ limit: 50, rate: 1893 },
+		{ limit: 50, rate: 1956 },
+		{ limit: 100, rate: 2271 },
+		{ limit: 100, rate: 2860 },
+		{ limit: 100, rate: 3197 },
+		{ limit: Infinity, rate: 3302 },
+	];
+
+	const numLocale = isEn ? "en-US" : "vi-VN";
+
+	const compute = () => {
+		let remaining = Math.max(0, parseFloat(input.value) || 0);
+		let subtotal = 0;
+		for (const tier of tiers) {
+			if (remaining <= 0) break;
+			const used = Math.min(remaining, tier.limit);
+			subtotal += used * tier.rate;
+			remaining -= used;
+		}
+		const total = Math.round(subtotal * 1.08);
+		if (subOut) subOut.textContent = Math.round(subtotal).toLocaleString(numLocale) + " VNĐ";
+		if (totalOut) totalOut.textContent = total.toLocaleString(numLocale) + " VNĐ";
+	};
+
+	input.addEventListener("input", compute);
+	compute();
+})();
+</script>

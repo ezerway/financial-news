@@ -214,6 +214,11 @@ To eliminate Astro SSG out-of-memory errors (`Exit Code 134`) and oversized stat
   - `financial-news` publishes `/api/latest.json` at build time with official Gold, Oil, and Gas prices + day-before diffs + widget URLs.
   - `news-financial-tool` consumes `/api/latest.json` via `src/services/market-rates.ts` to inject verified prices into `ai-generator.ts` prompts.
   - `news-financial-tool` provides `pnpm widget:capture -- --type=gold|oil|gas` (`scripts/capture-price-widget.ts`) to capture `financial-news` 1080×1920 widgets into H.264 MP4 Reels drafts ready for 4-channel publishing.
+- **UI/UX Enhancements & Calculators (Phase 4)**:
+  - Manual Dark/Light theme switcher (`Layout.astro` + Tailwind v4 `@custom-variant dark`) with `localStorage` persistence.
+  - `MarketTicker.astro` + Latest News preview cards on `/` and `/en/`.
+  - Zero-dependency interactive calculators (`GoldCalculator.astro`, `FuelCalculator.astro`, `ElectricCalculator.astro`).
+  - Inline Quick Search filter and UTF-8 BOM CSV export built directly into `Table.astro`.
 
 
 
