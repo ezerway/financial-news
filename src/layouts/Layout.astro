@@ -18,6 +18,7 @@ interface Props {
 	showHeader?: boolean;
 	hasEnVersion?: boolean;
 	enFallbackPath?: string;
+	canonicalPath?: string;
 	includeDatasetSchema?: boolean;
 	publishedTime?: string;
 	faqs?: { question: string; answer: string }[];
@@ -34,6 +35,7 @@ const {
 	showHeader = true,
 	hasEnVersion = true,
 	enFallbackPath,
+	canonicalPath,
 	includeDatasetSchema,
 	publishedTime,
 	faqs = [],
@@ -56,7 +58,7 @@ const displayHeading =
 const displayDescription = description || t(pageDescKey) || t("site.description");
 
 const siteUrl = Astro.site ? Astro.site.origin : "https://financial-news.ezerway.com";
-const canonicalURL = new URL(Astro.url.pathname, siteUrl).href;
+const canonicalURL = new URL(canonicalPath || Astro.url.pathname, siteUrl).href;
 
 const viPath =
 	hasEnVersion || currentLocale === "vi"
@@ -502,8 +504,8 @@ const schemaOrg = {
 						</div>
 					</header>
 				)}
-				<main class="grow flex flex-col">
-					<div class={`mx-auto max-w-full px-4 sm:px-6 lg:px-8 grow flex flex-col ${showHeader ? 'py-8' : 'py-2 sm:py-4'}`}>
+				<main class="grow flex flex-col min-w-0">
+					<div class={`mx-auto w-full max-w-full min-w-0 px-4 sm:px-6 lg:px-8 grow flex flex-col ${showHeader ? 'py-8' : 'py-2 sm:py-4'}`}>
 						<slot />
 					</div>
 				</main>

@@ -56,8 +56,8 @@ const oilUrl = getLocalizedPath("/oil/", locale);
 const newsBaseUrl = locale === "en" ? "/en/news/" : "/news/";
 const clickTrackUrl = process.env.PUBLIC_CLICK_TRACK_URL || "";
 
-// Build lightweight post_id -> { slug, title } lookup for contextual AI summary CTA
-const newsLookup: Record<string, { slug: string; title: string }> = {};
+// Build lightweight post_id -> { slug, title, language } lookup for contextual AI summary CTA
+const newsLookup: Record<string, { slug: string; title: string; language?: string }> = {};
 try {
 	const rawNews = await getCollection("news");
 	for (const entry of rawNews) {
@@ -65,6 +65,7 @@ try {
 			newsLookup[entry.data.id] = {
 				slug: entry.data.slug,
 				title: entry.data.title,
+				language: entry.data.language,
 			};
 		}
 	}
@@ -406,8 +407,9 @@ try {
 	// Contextual AI Briefing CTA if ?pid= matches a synced news article
 	if (postId && newsLookup && newsLookup[postId] && aiSummaryCta && aiSummaryTitle && aiSummaryLink) {
 		const matched = newsLookup[postId];
+		const targetNewsBase = matched.language === "en" ? "/en/news/" : "/news/";
 		aiSummaryTitle.textContent = matched.title;
-		aiSummaryLink.setAttribute("href", newsBaseUrl + matched.slug + "/");
+		aiSummaryLink.setAttribute("href", targetNewsBase + matched.slug + "/");
 		aiSummaryLink.addEventListener("click", function() {
 			clearInterval(timer);
 		});

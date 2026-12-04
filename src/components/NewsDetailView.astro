@@ -249,7 +249,7 @@ const socialLabelMap: Record<string, string> = {
 			<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
 				{relatedArticles.map((rel) => (
 					<a
-						href={getLocalizedPath(`/news/${rel.slug}/`, locale)}
+						href={rel.language === "en" ? `/en/news/${rel.slug}/` : `/news/${rel.slug}/`}
 						class="rounded-xl border border-gray-100 bg-gray-50/60 p-3.5 transition hover:border-indigo-300 dark:border-white/10 dark:bg-gray-800/60"
 					>
 						<div class="text-[10px] font-semibold uppercase text-indigo-600 dark:text-indigo-400">
