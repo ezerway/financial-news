@@ -165,7 +165,8 @@ To retain domain authority, capture outbound traffic analytics, and boost on-sit
   - Automatic non-history forwarding via `window.location.replace` so back button navigation remains seamless.
   - Manual override button ("Chuyển tiếp ngay" / "Proceed Now") and cancel button ("Hủy / Về trang chủ").
 - **Traffic Retention & Engagement**:
-  - Live market snapshot cards for Gold SJC (Buy/Sell) and Petrolimex Fuels (RON 95, E5 RON 92) rendered at build time beneath the countdown card to convert bridge visits into active site readers.
+  - Live market snapshot cards for Gold SJC (Buy/Sell) and Petrolimex Fuels (RON 95, E5 RON 92) rendered at build time beneath the countdown card to convert bridge visits into active site readers, plus country-specific related news populated from `?country=` / `?geo=` or `?pid=` (`news.geo`).
+  - Dynamic client-side language resolution: automatically renders Vietnamese (`vi`) when `?country=` / `?geo=` or matched `news.geo` resolves to `VN`, and falls back to English (`en`) for all other countries or when no country is resolved.
 - **Search Engine Safe (SEO)**:
   - `Layout.astro` accepts `noindex={true}`, rendering `<meta name="robots" content="noindex, nofollow, noarchive" />`.
   - Filtered out from `sitemap-0.xml` via `astro.config.mjs` sitemap filter option.

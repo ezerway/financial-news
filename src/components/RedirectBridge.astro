@@ -56,6 +56,65 @@ const oilUrl = getLocalizedPath("/oil/", locale);
 const newsBaseUrl = locale === "en" ? "/en/news/" : "/news/";
 const clickTrackUrl = process.env.PUBLIC_CLICK_TRACK_URL || "";
 
+const tVi = useTranslations("vi");
+const tEn = useTranslations("en");
+const i18nStrings = {
+	vi: {
+		title: tVi("redirect.title"),
+		heading: tVi("redirect.heading"),
+		notice: tVi("redirect.notice"),
+		autoRedirecting: "Đang chuẩn bị chuyển tiếp tự động...",
+		proceed: tVi("redirect.proceed"),
+		cancel: tVi("redirect.cancel"),
+		aiCtaLabel: "Đọc nhanh bản tóm tắt AI",
+		aiCtaBtn: "Đọc ngay →",
+		invalidTitle: tVi("redirect.invalidTitle"),
+		invalidDesc: tVi("redirect.invalidDesc"),
+		backHome: tVi("redirect.backHome"),
+		relatedNewsHeading: "Tin tức thị trường liên quan",
+		viewAllNews: "Xem tất cả tin tức →",
+		readBriefing: "Đọc tóm tắt →",
+		marketSnap: tVi("redirect.marketSnap"),
+		viewAllPrices: "Xem tất cả bảng giá →",
+		goldLabel: "Vàng SJC",
+		sellLabel: "Bán ra:",
+		buyLabel: "Mua vào:",
+		zone1Label: "Vùng 1:",
+		zone2Label: "Vùng 2:",
+		homeUrl: getLocalizedPath("/", "vi"),
+		goldUrl: getLocalizedPath("/gold/", "vi"),
+		oilUrl: getLocalizedPath("/oil/", "vi"),
+		newsBaseUrl: "/news/",
+	},
+	en: {
+		title: tEn("redirect.title"),
+		heading: tEn("redirect.heading"),
+		notice: tEn("redirect.notice"),
+		autoRedirecting: "Redirecting automatically...",
+		proceed: tEn("redirect.proceed"),
+		cancel: tEn("redirect.cancel"),
+		aiCtaLabel: "Stay & Read AI Briefing",
+		aiCtaBtn: "Read now →",
+		invalidTitle: tEn("redirect.invalidTitle"),
+		invalidDesc: tEn("redirect.invalidDesc"),
+		backHome: tEn("redirect.backHome"),
+		relatedNewsHeading: "Related Market News",
+		viewAllNews: "View all news →",
+		readBriefing: "Read briefing →",
+		marketSnap: tEn("redirect.marketSnap"),
+		viewAllPrices: "View all prices →",
+		goldLabel: "Gold SJC",
+		sellLabel: "Sell:",
+		buyLabel: "Buy:",
+		zone1Label: "Zone 1:",
+		zone2Label: "Zone 2:",
+		homeUrl: getLocalizedPath("/", "en"),
+		goldUrl: getLocalizedPath("/gold/", "en"),
+		oilUrl: getLocalizedPath("/oil/", "en"),
+		newsBaseUrl: "/en/news/",
+	},
+};
+
 // Build lightweight post_id -> { slug, title, language, geo } lookup + country-grouped news for retention
 interface BridgeNewsItem {
 	id: string;
@@ -120,11 +179,11 @@ try {
 				</div>
 			</div>
 
-			<h1 class="text-2xl font-black tracking-tight text-gray-900 dark:text-white sm:text-3xl">
+			<h1 id="redirect-heading" class="text-2xl font-black tracking-tight text-gray-900 dark:text-white sm:text-3xl">
 				{t("redirect.heading")}
 			</h1>
 			
-			<p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+			<p id="redirect-notice" class="mt-2 text-sm text-gray-500 dark:text-gray-400">
 				{t("redirect.notice")}
 			</p>
 
@@ -146,7 +205,7 @@ try {
 					<span id="countdown-num">5</span>
 					<span class="text-base font-medium text-gray-500 dark:text-gray-400">s</span>
 				</div>
-				<p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+				<p id="redirect-auto-text" class="mt-1 text-xs text-gray-500 dark:text-gray-400">
 					{locale === "en" ? "Redirecting automatically..." : "Đang chuẩn bị chuyển tiếp tự động..."}
 				</p>
 			</div>
@@ -164,12 +223,13 @@ try {
 					rel="nofollow noopener noreferrer"
 					class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
 				>
-					<span>{t("redirect.proceed")}</span>
+					<span id="btn-proceed-label">{t("redirect.proceed")}</span>
 					<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
 						<path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
 					</svg>
 				</a>
 				<a
+					id="btn-cancel"
 					href={homeUrl}
 					class="inline-flex items-center justify-center rounded-xl border border-gray-200 bg-white px-6 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 dark:border-white/10 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700/60"
 				>
@@ -184,7 +244,7 @@ try {
 			>
 				<div class="flex items-center justify-between gap-3">
 					<div class="min-w-0">
-						<p class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+						<p id="ai-summary-label" class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
 							{locale === "en" ? "Stay & Read AI Briefing" : "Đọc nhanh bản tóm tắt AI"}
 						</p>
 						<p id="ai-summary-title" class="mt-0.5 truncate text-sm font-semibold text-gray-900 dark:text-white"></p>
@@ -208,11 +268,11 @@ try {
 				</svg>
 			</div>
 
-			<h2 class="text-2xl font-black tracking-tight text-gray-900 dark:text-white sm:text-3xl">
+			<h2 id="redirect-invalid-title" class="text-2xl font-black tracking-tight text-gray-900 dark:text-white sm:text-3xl">
 				{t("redirect.invalidTitle")}
 			</h2>
 
-			<p class="mt-3 max-w-md text-sm text-gray-500 dark:text-gray-400">
+			<p id="redirect-invalid-desc" class="mt-3 max-w-md text-sm text-gray-500 dark:text-gray-400">
 				{t("redirect.invalidDesc")}
 			</p>
 
@@ -222,6 +282,7 @@ try {
 
 			<div class="mt-8">
 				<a
+					id="btn-back-home"
 					href={homeUrl}
 					class="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-indigo-500"
 				>
@@ -247,10 +308,10 @@ try {
 	<!-- Traffic Retention: Vietnam Market Highlights (Gold / Oil — shown for VN or default) -->
 	<div id="vn-market-highlights" class="mt-12 sm:mt-14 pt-8 border-t border-gray-100 dark:border-white/10">
 		<div class="mb-4 flex items-center justify-between">
-			<h3 class="text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+			<h3 id="market-snap-heading" class="text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
 				{t("redirect.marketSnap")}
 			</h3>
-			<a href={homeUrl} class="text-xs font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">
+			<a id="market-snap-all-link" href={homeUrl} class="text-xs font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">
 				{locale === "en" ? "View all prices →" : "Xem tất cả bảng giá →"}
 			</a>
 		</div>
@@ -259,11 +320,12 @@ try {
 			<!-- Gold Highlight -->
 			{sjcItem && (
 				<a
+					id="market-gold-link"
 					href={goldUrl}
 					class="group flex flex-col justify-between rounded-2xl border border-gray-200 bg-white p-4 transition hover:border-indigo-300 hover:shadow-md dark:border-white/10 dark:bg-gray-900/90 dark:hover:border-indigo-500/40"
 				>
 					<div class="flex items-center justify-between">
-						<span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+						<span id="market-gold-label" class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
 							{locale === "en" ? "Gold SJC" : "Vàng SJC"}
 						</span>
 						<span class="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
@@ -272,13 +334,13 @@ try {
 					</div>
 					<div class="mt-3">
 						<div class="flex items-baseline justify-between text-xs text-gray-500 dark:text-gray-400">
-							<span>{locale === "en" ? "Sell:" : "Bán ra:"}</span>
+							<span id="market-gold-sell-label">{locale === "en" ? "Sell:" : "Bán ra:"}</span>
 							<span class="font-extrabold text-sm text-gray-900 dark:text-white">
 								{formatVal(sjcItem.giaban)}
 							</span>
 						</div>
 						<div class="mt-1 flex items-baseline justify-between text-xs text-gray-500 dark:text-gray-400">
-							<span>{locale === "en" ? "Buy:" : "Mua vào:"}</span>
+							<span id="market-gold-buy-label">{locale === "en" ? "Buy:" : "Mua vào:"}</span>
 							<span class="font-medium text-gray-700 dark:text-gray-300">
 								{formatVal(sjcItem.giamua)}
 							</span>
@@ -290,6 +352,7 @@ try {
 			<!-- Oil RON 95 Highlight -->
 			{ron95Item && (
 				<a
+					id="market-oil-ron95-link"
 					href={oilUrl}
 					class="group flex flex-col justify-between rounded-2xl border border-gray-200 bg-white p-4 transition hover:border-indigo-300 hover:shadow-md dark:border-white/10 dark:bg-gray-900/90 dark:hover:border-indigo-500/40"
 				>
@@ -303,13 +366,13 @@ try {
 					</div>
 					<div class="mt-3">
 						<div class="flex items-baseline justify-between text-xs text-gray-500 dark:text-gray-400">
-							<span class="whitespace-nowrap">{locale === "en" ? "Zone 1:" : "Vùng 1:"}</span>
+							<span data-i18n-zone1 class="whitespace-nowrap">{locale === "en" ? "Zone 1:" : "Vùng 1:"}</span>
 							<span class="font-extrabold text-sm text-gray-900 dark:text-white whitespace-nowrap">
 								{formatVal(ron95Item.zone1_price)} đ
 							</span>
 						</div>
 						<div class="mt-1 flex items-baseline justify-between text-xs text-gray-500 dark:text-gray-400">
-							<span class="whitespace-nowrap">{locale === "en" ? "Zone 2:" : "Vùng 2:"}</span>
+							<span data-i18n-zone2 class="whitespace-nowrap">{locale === "en" ? "Zone 2:" : "Vùng 2:"}</span>
 							<span class="font-medium text-gray-700 dark:text-gray-300 whitespace-nowrap">
 								{formatVal(ron95Item.zone2_price)} đ
 							</span>
@@ -321,6 +384,7 @@ try {
 			<!-- Oil E5 Highlight -->
 			{e5Item && (
 				<a
+					id="market-oil-e5-link"
 					href={oilUrl}
 					class="group flex flex-col justify-between rounded-2xl border border-gray-200 bg-white p-4 transition hover:border-indigo-300 hover:shadow-md dark:border-white/10 dark:bg-gray-900/90 dark:hover:border-indigo-500/40"
 				>
@@ -334,13 +398,13 @@ try {
 					</div>
 					<div class="mt-3">
 						<div class="flex items-baseline justify-between text-xs text-gray-500 dark:text-gray-400">
-							<span class="whitespace-nowrap">{locale === "en" ? "Zone 1:" : "Vùng 1:"}</span>
+							<span data-i18n-zone1 class="whitespace-nowrap">{locale === "en" ? "Zone 1:" : "Vùng 1:"}</span>
 							<span class="font-extrabold text-sm text-gray-900 dark:text-white whitespace-nowrap">
 								{formatVal(e5Item.zone1_price)} đ
 							</span>
 						</div>
 						<div class="mt-1 flex items-baseline justify-between text-xs text-gray-500 dark:text-gray-400">
-							<span class="whitespace-nowrap">{locale === "en" ? "Zone 2:" : "Vùng 2:"}</span>
+							<span data-i18n-zone2 class="whitespace-nowrap">{locale === "en" ? "Zone 2:" : "Vùng 2:"}</span>
 							<span class="font-medium text-gray-700 dark:text-gray-300 whitespace-nowrap">
 								{formatVal(e5Item.zone2_price)} đ
 							</span>
@@ -352,7 +416,7 @@ try {
 	</div>
 </div>
 
-<script is:inline define:vars={{ clickTrackUrl, newsLookup, newsByCountry, newsBaseUrl, locale }}>
+<script is:inline define:vars={{ clickTrackUrl, newsLookup, newsByCountry, i18nStrings }}>
 (function() {
 	const params = new URLSearchParams(window.location.search);
 	const rawTarget = params.get("to") || params.get("url") || params.get("target") || "";
@@ -361,6 +425,8 @@ try {
 	const rawCountryParam = (params.get("country") || params.get("geo") || "").trim().toUpperCase().replace(/[^A-Z]/g, "");
 	const inferredCountry = (postId && newsLookup && newsLookup[postId] && newsLookup[postId].geo) ? String(newsLookup[postId].geo).toUpperCase() : "";
 	const resolvedCountry = rawCountryParam || inferredCountry || "";
+	const activeLocale = resolvedCountry === "VN" ? "vi" : "en";
+	const dict = (i18nStrings && i18nStrings[activeLocale]) || i18nStrings.en;
 
 	const COUNTRY_META = {
 		VN: { flag: "🇻🇳", nameVi: "Việt Nam", nameEn: "Vietnam" },
@@ -387,6 +453,53 @@ try {
 	const countryNewsHeadingEl = document.getElementById("country-news-heading");
 	const countryNewsAllLinkEl = document.getElementById("country-news-all-link");
 	const countryNewsGridEl = document.getElementById("country-news-grid");
+
+	function setText(id, value) {
+		const el = document.getElementById(id);
+		if (el) el.textContent = value;
+	}
+
+	function setHref(id, value) {
+		const el = document.getElementById(id);
+		if (el) el.setAttribute("href", value);
+	}
+
+	function applyLocale() {
+		document.documentElement.lang = activeLocale;
+		document.title = dict.title;
+		setText("redirect-heading", dict.heading);
+		setText("redirect-notice", dict.notice);
+		setText("redirect-auto-text", dict.autoRedirecting);
+		setText("btn-proceed-label", dict.proceed);
+		setText("btn-cancel", dict.cancel);
+		setHref("btn-cancel", dict.homeUrl);
+		setText("ai-summary-label", dict.aiCtaLabel);
+		setText("ai-summary-link", dict.aiCtaBtn);
+		setText("redirect-invalid-title", dict.invalidTitle);
+		setText("redirect-invalid-desc", dict.invalidDesc);
+		setText("btn-back-home", dict.backHome);
+		setHref("btn-back-home", dict.homeUrl);
+		setText("country-news-heading", dict.relatedNewsHeading);
+		setText("country-news-all-link", dict.viewAllNews);
+		setHref("country-news-all-link", dict.newsBaseUrl);
+		setText("market-snap-heading", dict.marketSnap);
+		setText("market-snap-all-link", dict.viewAllPrices);
+		setHref("market-snap-all-link", dict.homeUrl);
+		setHref("market-gold-link", dict.goldUrl);
+		setText("market-gold-label", dict.goldLabel);
+		setText("market-gold-sell-label", dict.sellLabel);
+		setText("market-gold-buy-label", dict.buyLabel);
+		setHref("market-oil-ron95-link", dict.oilUrl);
+		setHref("market-oil-e5-link", dict.oilUrl);
+		document.querySelectorAll("[data-i18n-zone1]").forEach(function(el) {
+			el.textContent = dict.zone1Label;
+		});
+		document.querySelectorAll("[data-i18n-zone2]").forEach(function(el) {
+			el.textContent = dict.zone2Label;
+		});
+	}
+
+	applyLocale();
 
 	let redirectTimer = null;
 
@@ -417,7 +530,7 @@ try {
 
 		const pool = (code && newsByCountry[code] && newsByCountry[code].length > 0)
 			? newsByCountry[code]
-			: (isNonVn ? (newsByCountry.GLOBAL || []) : (newsByCountry.VN || []));
+			: (activeLocale === "en" ? (newsByCountry.GLOBAL || []) : (newsByCountry.VN || []));
 
 		const filtered = pool.filter(function(item) { return item.id !== postId; }).slice(0, 3);
 		if (filtered.length === 0) return;
@@ -425,18 +538,18 @@ try {
 		const meta = code ? COUNTRY_META[code] : null;
 		if (countryNewsHeadingEl) {
 			if (meta) {
-				countryNewsHeadingEl.textContent = locale === "en"
+				countryNewsHeadingEl.textContent = activeLocale === "en"
 					? (meta.flag + " Latest " + meta.nameEn + " News")
 					: (meta.flag + " Tin tức " + meta.nameVi + " nổi bật");
 			} else if (code) {
-				countryNewsHeadingEl.textContent = locale === "en"
+				countryNewsHeadingEl.textContent = activeLocale === "en"
 					? ("Latest " + code + " Market News")
 					: ("Tin tức thị trường " + code);
 			}
 		}
 
 		if (countryNewsAllLinkEl) {
-			countryNewsAllLinkEl.setAttribute("href", isNonVn ? "/en/news/" : newsBaseUrl);
+			countryNewsAllLinkEl.setAttribute("href", dict.newsBaseUrl);
 		}
 
 		countryNewsGridEl.innerHTML = filtered.map(function(item) {
@@ -458,7 +571,7 @@ try {
 						(shortSummary ? '<p class="mt-1.5 text-xs leading-relaxed text-gray-500 dark:text-gray-400 line-clamp-2">' + escapeText(shortSummary) + '</p>' : '') +
 					'</div>' +
 					'<span class="mt-3 inline-flex items-center text-xs font-semibold text-indigo-600 dark:text-indigo-400">' +
-						(locale === "en" ? "Read briefing →" : "Đọc tóm tắt →") +
+						escapeText(dict.readBriefing) +
 					'</span>' +
 				'</a>'
 			);
@@ -505,7 +618,7 @@ try {
 				ref: refPlatform,
 				pid: postId,
 				country: resolvedCountry || undefined,
-				locale: locale,
+				locale: activeLocale,
 			});
 			if (navigator.sendBeacon) {
 				navigator.sendBeacon(clickTrackUrl, beaconPayload);
