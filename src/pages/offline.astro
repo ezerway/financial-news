@@ -1,0 +1,60 @@
+---
+import Layout from "@layouts/Layout.astro";
+---
+
+<Layout
+	title="Đang ngoại tuyến (Offline) - Financial News"
+	heading="Bạn đang ngoại tuyến"
+	description="Không có kết nối Internet. Bạn vẫn có thể xem lại các bảng giá vàng, xăng dầu và gas đã lưu trên thiết bị."
+	noindex={true}
+	hasEnVersion={false}
+>
+	<div class="mx-auto my-auto w-full max-w-xl py-8 text-center">
+		<div class="rounded-3xl border border-gray-200 bg-white p-6 sm:p-8 shadow-xs dark:border-white/10 dark:bg-gray-900/90">
+			<div class="mx-auto flex size-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
+				<svg class="size-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+					<path stroke-linecap="round" stroke-linejoin="round" d="M8.288 15.038a5.25 5.25 0 0 1 7.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 0 1 1.06 0ZM3 3l18 18" />
+				</svg>
+			</div>
+			<h2 class="mt-4 text-xl font-bold text-gray-900 dark:text-white">
+				Mất kết nối Internet
+			</h2>
+			<p class="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-300">
+				Không thể tải dữ liệu mới nhất lúc này. Vui lòng kiểm tra lại kết nối mạng hoặc truy cập các trang đã lưu tạm trong bộ nhớ đệm bên dưới.
+			</p>
+			<div class="mt-6 flex flex-wrap justify-center gap-2.5">
+				<button
+					type="button"
+					onclick="window.location.reload()"
+					class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500"
+				>
+					Thử tải lại
+				</button>
+				<a
+					href="/"
+					class="rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-indigo-300 dark:border-white/10 dark:bg-gray-800 dark:text-gray-200"
+				>
+					Trang chủ
+				</a>
+				<a
+					href="/gold/"
+					class="rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-amber-300 dark:border-white/10 dark:bg-gray-800 dark:text-gray-200"
+				>
+					Giá Vàng
+				</a>
+				<a
+					href="/oil/"
+					class="rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-blue-300 dark:border-white/10 dark:bg-gray-800 dark:text-gray-200"
+				>
+					Giá Xăng Dầu
+				</a>
+				<a
+					href="/gas/"
+					class="rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-emerald-300 dark:border-white/10 dark:bg-gray-800 dark:text-gray-200"
+				>
+					Giá Gas
+				</a>
+			</div>
+		</div>
+	</div>
+</Layout>

@@ -19,7 +19,8 @@ export default defineConfig({
       filter: (page) =>
         !page.includes('/go/') &&
         !page.includes('/widget/') &&
-        !page.includes('/404'),
+        !page.includes('/404') &&
+        !page.includes('/offline'),
       serialize(item) {
         const isStaticInfo = /\/(about|disclaimer|privacy|embed)\/$/.test(item.url);
         if (isStaticInfo) {

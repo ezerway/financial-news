@@ -165,5 +165,10 @@
   - [x] Add `Disallow: /go/` and `Disallow: /en/go/` across all AI crawler blocks in `robots.txt.ts`.
   - [x] Fix duplicate `"Giá Vàng Vàng..."` titles/FAQs in `/gold/[slug]/`, clean `<h1>` (without brand suffix), restrict `Dataset`/`DataFeed` JSON-LD to data routes, fix EN `BreadcrumbList` root URL, remove placeholder `#` profile menu links, move `<script>` inside `<Layout>` in `embed.astro`, route news links by `article.language` (with canonical + `noindex` fallback on `/news/[en-slug]/` to prevent 404s), make `/embed/` mobile-friendly (`w-full min-w-0` + responsive code wrap), and add custom `404.astro`.
   - [x] Update `llms.txt` (add `/en/videos/`, programmatic entity URLs/patterns, `/embed/`, `/data/{model}/`, E-E-A-T policy pages) and `llms-full.txt` (fix Gold unit to Thousand VND/mace, add day-before diffs, EVN 6-tier tariff table, and latest news briefings).
+- [x] Progressive Web App (PWA) Support (Zero-Dependency):
+  - [x] Generate PNG app icons in `public/icons/` (`apple-touch-icon.png` 180×180, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`).
+  - [x] Create `public/manifest.webmanifest` with `standalone` display, maskable icon, and 4 quick app shortcuts (`/gold/`, `/oil/`, `/gas/`, `/news/`).
+  - [x] Implement `public/sw.js` Service Worker (Network-First for HTML navigations with `/offline/` fallback, Stale-While-Revalidate for `/api/` & `/data/`, Cache-First for `/_astro/` & static assets, bypass `/go/`).
+  - [x] Create `src/pages/offline.astro` (`noindex={true}`, excluded from sitemap) and wire PWA meta tags, Service Worker registration, and `beforeinstallprompt` Install App button in `src/layouts/Layout.astro`.
 - [x] Implement percentage change indicators (+/- %) comparing current day prices to previous day.
 - [ ] Enhance mobile table horizontal scrolling and accessibility.

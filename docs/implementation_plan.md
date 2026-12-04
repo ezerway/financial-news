@@ -231,7 +231,12 @@ To eliminate Astro SSG out-of-memory errors (`Exit Code 134`) and oversized stat
 - **Technical SEO & GEO (`llms.txt`) Hardening**:
   - `Layout.astro` supports `hasEnVersion`, `enFallbackPath`, `heading`, and conditional `includeDatasetSchema` (emitting `Dataset`/`DataFeed` JSON-LD only on data routes, preventing 404 `hreflang="en"` links on VI-only programmatic/embed/news pages, and fixing EN `BreadcrumbList` root URLs).
   - `BlankLayout.astro` emits `noindex, nofollow` with resolved titles; `astro.config.mjs` excludes `/go/`, `/widget/`, and `/404` from sitemap and sets `monthly` `changefreq` for static policy pages; `robots.txt.ts` disallows `/go/` and `/en/go/` across every AI crawler block.
-  - Added custom branded `src/pages/404.astro` (`noindex={true}`), language-filtered `/news/[slug]/` vs `/en/news/[slug]/`, and upgraded `/llms.txt` & `/llms-full.txt` (corrected Gold unit to Thousand VND/mace, added day-before diffs, EVN 6-tier tariff table, and latest news briefings).
+  - Added custom branded `src/pages/404.astro` (`noindex={true}`), language-routed `/news/[slug]/` vs `/en/news/[slug]/`, and upgraded `/llms.txt` & `/llms-full.txt` (corrected Gold unit to Thousand VND/mace, added day-before diffs, EVN 6-tier tariff table, and latest news briefings).
+- **Progressive Web App (PWA) Architecture (Zero-Dependency)**:
+  - `public/manifest.webmanifest` + PNG icons (`public/icons/{apple-touch-icon,icon-192,icon-512,icon-maskable-512}.png`) with `standalone` mode and 4 app shortcuts (Gold, Oil, Gas, News).
+  - `public/sw.js` implements Network-First for HTML navigations (preserving daily price freshness with `/offline/` fallback), Stale-While-Revalidate for `/api/` & `/data/` JSON archives, and Cache-First for hashed `/_astro/` & static assets while bypassing `/go/`.
+  - `Layout.astro` wires `<link rel="manifest">`, iOS `apple-touch-icon` / `apple-mobile-web-app-*` meta tags, Service Worker registration, and an unobtrusive `beforeinstallprompt` "Cài App" / "Install App" button.
+  - `src/pages/offline.astro` (`noindex={true}`, excluded from sitemap in `astro.config.mjs`) provides a branded offline recovery screen.
 
 
 
