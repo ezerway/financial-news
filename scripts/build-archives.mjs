@@ -13,6 +13,14 @@ const MODELS = {
   gas: { keyField: 'title', compareFields: ['type_1_price', 'type_2_price'] },
 };
 
+function normalizeOilTitle(title) {
+  return String(title || '')
+    .replace(/\s+Mức\s+2\b/gi, '-II')
+    .replace(/\s+Mức\s+3\b/gi, '-III')
+    .replace(/\s+Mức\s+5\b/gi, '-V')
+    .trim();
+}
+
 function attachDayComparison(rows, prevMap, keyField, compareFields) {
   if (!Array.isArray(rows)) return [];
   if (!prevMap || prevMap.size === 0 || !keyField || compareFields.length === 0) {
@@ -113,13 +121,18 @@ function buildModelArchives(model, config, dateFolders) {
     }
     currentMonth = monthKey;
 
+    const normalizedRows =
+      model === 'oil' && Array.isArray(rawData)
+        ? rawData.map((row) => ({ ...row, title: normalizeOilTitle(row.title) }))
+        : rawData;
+
     const processedRows = attachDayComparison(
-      rawData,
+      normalizedRows,
       prevMap,
       config.keyField,
       config.compareFields
     );
-    prevMap = buildPrevMap(rawData, config.keyField);
+    prevMap = buildPrevMap(normalizedRows, config.keyField);
 
     monthPayload[date] = processedRows;
     availableDates.push(date);

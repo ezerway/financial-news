@@ -21,8 +21,8 @@ export const GET: APIRoute = ({ site }) => {
 
 - [SJC 999.9 Gold Bar Price](${siteOrigin}/gold/sjc/): Dedicated daily buying/selling price, spread, and 30-day chart for SJC bullion.
 - [PNJ 24K Ring Gold Price](${siteOrigin}/gold/n24k/): Daily tracking and calculator for PNJ 999.9 plain ring gold.
-- [Petrolimex RON 95 (Level 5)](${siteOrigin}/oil/xang-e10-ron-95-muc-5/): Zone 1 & Zone 2 retail price and 30-day trend for RON 95-V.
-- [Petrolimex E5 RON 92](${siteOrigin}/oil/xang-e5-ron-92-muc-2/): Zone 1 & Zone 2 retail price and 30-day trend for E5 RON 92.
+- [Petrolimex RON 95-V](${siteOrigin}/oil/xang-e10-ron-95-v/): Zone 1 & Zone 2 retail price and 30-day trend for RON 95-V.
+- [Petrolimex E5 RON 92-II](${siteOrigin}/oil/xang-e5-ron-92-ii/): Zone 1 & Zone 2 retail price and 30-day trend for E5 RON 92-II.
 - [Hanoi LPG Gas Price](${siteOrigin}/gas/ha-noi/): Daily 12kg & 45kg LPG cylinder rates in Hanoi.
 - [Ho Chi Minh City LPG Gas Price](${siteOrigin}/gas/ho-chi-minh/): Daily 12kg & 45kg LPG cylinder rates in Ho Chi Minh City.
 - URL Patterns: \`/gold/{slug}/\` (20 gold products), \`/oil/{slug}/\` (6 Petrolimex fuels), \`/gas/{slug}/\` (34 Vietnam provinces).

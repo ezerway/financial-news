@@ -1,13 +1,28 @@
+export const normalizeOilTitle = (title: string): string =>
+    String(title || "")
+        .replace(/\s+Mức\s+2\b/gi, "-II")
+        .replace(/\s+Mức\s+3\b/gi, "-III")
+        .replace(/\s+Mức\s+5\b/gi, "-V")
+        .trim();
+
 export const toTableItems = (collection, model) => collection.map((record) => {
     const [dateString, timeString] = record.id.split(model);
     const date = dateString.replace("/", "");
     const timeParts = timeString.replace("/", "");
     let time = `${timeParts.slice(0, 2)}:${timeParts.slice(2, 4)}:${timeParts.slice(4, 6)}.${timeParts.slice(6, 9)}Z`;
 
+    const data =
+        model === "oil" && Array.isArray(record.data)
+            ? record.data.map((row: any) => ({
+                  ...row,
+                  title: normalizeOilTitle(row.title),
+              }))
+            : record.data;
+
     return {
         created_at: `${date}T${time}`,
         date: date,
-        data: record.data,
+        data,
     };
 });
 
