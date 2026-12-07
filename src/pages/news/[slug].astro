@@ -5,14 +5,15 @@ import { getCollection } from "astro:content";
 
 export async function getStaticPaths() {
 	const entries = await getCollection("news");
-	return entries.map((entry) => ({
-		params: { slug: entry.data.slug },
-		props: { article: entry.data },
-	}));
+	return entries
+		.filter((entry) => entry.data.language !== "en")
+		.map((entry) => ({
+			params: { slug: entry.data.slug },
+			props: { article: entry.data },
+		}));
 }
 
 const { article } = Astro.props;
-const isEnArticle = article.language === "en";
 ---
 
 <Layout
@@ -20,10 +21,8 @@ const isEnArticle = article.language === "en";
 	description={article.summary}
 	type="article"
 	showHeader={false}
-	noindex={isEnArticle}
-	canonicalPath={isEnArticle ? `/en/news/${article.slug}/` : undefined}
 	hasEnVersion={false}
-	enFallbackPath={isEnArticle ? `/en/news/${article.slug}/` : "/en/news/"}
+	enFallbackPath="/en/news/"
 	publishedTime={article.published_at}
 	breadcrumbs={[
 		{ name: "Bảng điều khiển", url: "/" },
