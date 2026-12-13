@@ -1,0 +1,668 @@
+---
+import type { VideoTrendSnapshot } from "@libs/videoTrendData";
+
+export interface Props {
+	data: VideoTrendSnapshot;
+}
+
+const { data } = Astro.props;
+const fmt = (n: number) => n.toLocaleString("vi-VN");
+const totalSlides = 5;
+const goldGapChi = Math.max(0, data.sjc.sell - data.ring24k.sell);
+const oilZoneGap = Math.max(0, data.ron95.zone2 - data.ron95.zone1);
+---
+
+<div class="vs-stage">
+	<div id="capture-target" class="vs-root">
+		<div class="mesh-top"></div>
+		<div class="mesh-bottom"></div>
+
+		<!-- Top Safe Area -->
+		<div class="top-safe">
+			<div class="story-bars">
+				{
+					Array.from({ length: totalSlides }).map((_, idx) => (
+						<button
+							type="button"
+							class="story-seg"
+							data-target-index={idx}
+							aria-label={`Slide ${idx + 1}`}
+						>
+							<span class="story-fill" />
+						</button>
+					))
+				}
+			</div>
+			<div class="vs-topbar">
+				<span class="pill-brand">💸 THỰC TẾ TIỀN BẠC</span>
+				<span class="pill-date">{data.displayDate}</span>
+			</div>
+		</div>
+
+		<!-- Slides -->
+		<div class="slides-viewport">
+			<!-- SLIDE 0: HOOK -->
+			<section class="slide-item active" data-slide-index="0">
+				<div class="money-badge">💰 100.000.000 VNĐ</div>
+				<h1 class="hook-title">
+					CẦM <span class="hl-lime">100 TRIỆU</span><br />
+					HÔM NAY MUA<br />
+					ĐƯỢC GÌ?
+				</h1>
+				<p class="hook-lead">
+					Quy đổi theo giá niêm yết thực tế ngày <strong>{data.displayDate}</strong> — Con số sẽ khiến bạn bất ngờ!
+				</p>
+
+				<div class="power-grid">
+					<div class="power-card">
+						<div class="power-emoji">🥇</div>
+						<div class="power-num text-gold">{data.buyingPower.sjcChi} chỉ</div>
+						<div class="power-lbl">Vàng miếng SJC</div>
+					</div>
+					<div class="power-card">
+						<div class="power-emoji">⛽</div>
+						<div class="power-num text-cyan">{fmt(data.buyingPower.ron95Liters)} lít</div>
+						<div class="power-lbl">Xăng RON 95-V</div>
+					</div>
+					<div class="power-card">
+						<div class="power-emoji">🔥</div>
+						<div class="power-num text-lime">{fmt(data.buyingPower.gas12kgCylinders)} bình</div>
+						<div class="power-lbl">Gas 12kg Hà Nội</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- SLIDE 1: SPLIT VS — SJC vs NHẪN 24K -->
+			<section class="slide-item" data-slide-index="1">
+				<div class="slide-kicker">SO SÁNH ĐẦU TƯ VÀNG</div>
+				<h2 class="slide-heading">VÀNG SJC <span class="vs-inline">VS</span> NHẪN 24K</h2>
+
+				<div class="vs-split-wrap">
+					<div class="vs-panel panel-gold">
+						<div class="panel-tag">VÀNG MIẾNG SJC</div>
+						<div class="panel-big">{fmt(data.sjc.sell)}k</div>
+						<div class="panel-unit">Nghìn đ / chỉ (Bán ra)</div>
+						<div class="panel-meta">
+							<span>Mua vào: <strong>{fmt(data.sjc.buy)}k</strong></span>
+							<span>100Tr mua: <strong>{data.buyingPower.sjcChi} chỉ</strong></span>
+						</div>
+					</div>
+
+					<div class="vs-circle">VS</div>
+
+					<div class="vs-panel panel-violet">
+						<div class="panel-tag">NHẪN TRƠN 24K</div>
+						<div class="panel-big">{fmt(data.ring24k.sell)}k</div>
+						<div class="panel-unit">Nghìn đ / chỉ (Bán ra)</div>
+						<div class="panel-meta">
+							<span>Mua vào: <strong>{fmt(data.ring24k.buy)}k</strong></span>
+							<span>100Tr mua: <strong>{data.buyingPower.ring24kChi} chỉ</strong></span>
+						</div>
+					</div>
+				</div>
+
+				<div class="insight-box">
+					⚡ Chênh lệch SJC cao hơn Nhẫn 24K: <strong class="text-gold">{fmt(goldGapChi)}k / chỉ</strong> ({fmt(goldGapChi * 10)}k / lượng)
+				</div>
+			</section>
+
+			<!-- SLIDE 2: SPLIT VS — XE MÁY vs Ô TÔ -->
+			<section class="slide-item" data-slide-index="2">
+				<div class="slide-kicker">CHI PHÍ ĐỔ ĐẦY BÌNH HÔM NAY</div>
+				<h2 class="slide-heading">XE MÁY <span class="vs-inline">VS</span> Ô TÔ</h2>
+
+				<div class="vs-split-wrap">
+					<div class="vs-panel panel-cyan">
+						<div class="panel-tag">🛵 XE MÁY (4.5 LÍT)</div>
+						<div class="panel-big">{fmt(data.buyingPower.motorbikeFillVnd)}đ</div>
+						<div class="panel-unit">Đổ đầy bình RON 95</div>
+						<div class="panel-meta">
+							<span>Đơn giá V1: <strong>{fmt(data.ron95.zone1)}đ/L</strong></span>
+							<span>E5 RON 92: <strong>{fmt(data.e5.zone1)}đ/L</strong></span>
+						</div>
+					</div>
+
+					<div class="vs-circle">VS</div>
+
+					<div class="vs-panel panel-rose">
+						<div class="panel-tag">🚗 Ô TÔ (50 LÍT)</div>
+						<div class="panel-big">{fmt(data.buyingPower.carFillVnd)}đ</div>
+						<div class="panel-unit">Đổ đầy bình RON 95</div>
+						<div class="panel-meta">
+							<span>Đơn giá V2: <strong>{fmt(data.ron95.zone2)}đ/L</strong></span>
+							<span>Chênh V2-V1: <strong>+{fmt(oilZoneGap)}đ/L</strong></span>
+						</div>
+					</div>
+				</div>
+
+				<div class="insight-box">
+					⛽ Dầu Diesel DO 0.05S hôm nay: <strong class="text-cyan">{fmt(data.diesel.zone1)}đ / lít</strong> (Vùng 1)
+				</div>
+			</section>
+
+			<!-- SLIDE 3: SPLIT VS — GAS 3 MIỀN -->
+			<section class="slide-item" data-slide-index="3">
+				<div class="slide-kicker">GIÁ GAS BÌNH 12KG HÔM NAY</div>
+				<h2 class="slide-heading">HÀ NỘI <span class="vs-inline">VS</span> TP.HCM</h2>
+
+				<div class="vs-split-wrap">
+					<div class="vs-panel panel-lime">
+						<div class="panel-tag">📍 HÀ NỘI (MIỀN BẮC)</div>
+						<div class="panel-big">{fmt(data.gasHN.p12)}đ</div>
+						<div class="panel-unit">Bình dân dụng 12kg</div>
+						<div class="panel-meta">
+							<span>Bình 45kg: <strong>{fmt(data.gasHN.p45)}đ</strong></span>
+						</div>
+					</div>
+
+					<div class="vs-circle">VS</div>
+
+					<div class="vs-panel panel-amber">
+						<div class="panel-tag">📍 TP.HCM (MIỀN NAM)</div>
+						<div class="panel-big">{fmt(data.gasHCM.p12)}đ</div>
+						<div class="panel-unit">Bình dân dụng 12kg</div>
+						<div class="panel-meta">
+							<span>Bình 45kg: <strong>{fmt(data.gasHCM.p45)}đ</strong></span>
+						</div>
+					</div>
+				</div>
+
+				<div class="insight-box">
+					🔥 Đà Nẵng hôm nay: <strong class="text-lime">{fmt(data.gasDN.p12)}đ / bình 12kg</strong>
+				</div>
+			</section>
+
+			<!-- SLIDE 4: VIRAL POLL CTA -->
+			<section class="slide-item" data-slide-index="4">
+				<div class="poll-wrap">
+					<div class="poll-kicker">💬 BÌNH CHỌN NGAY DƯỚI COMMENT</div>
+					<h2 class="poll-title">
+						CÓ 100 TRIỆU LÚC NÀY<br />
+						BẠN CHỌN <span class="hl-lime">KÊNH NÀO?</span>
+					</h2>
+
+					<div class="poll-options">
+						<div class="poll-opt opt-a">
+							<span class="opt-key">A</span>
+							<span>Mua Vàng miếng SJC ({data.buyingPower.sjcChi} chỉ)</span>
+						</div>
+						<div class="poll-opt opt-b">
+							<span class="opt-key">B</span>
+							<span>Mua Nhẫn tròn 24K ({data.buyingPower.ring24kChi} chỉ)</span>
+						</div>
+						<div class="poll-opt opt-c">
+							<span class="opt-key">C</span>
+							<span>Gửi tiết kiệm &amp; chờ điều chỉnh</span>
+						</div>
+					</div>
+
+					<div class="poll-cta">
+						👉 Xem bảng giá trực tiếp tại <strong>financial-news.ezerway.com</strong>
+					</div>
+				</div>
+			</section>
+		</div>
+
+		<!-- Bottom Safe Area -->
+		<div class="bottom-safe">
+			<div class="brand-row">
+				<div class="brand-chip">
+					<span class="brand-dot"></span>
+					<span>financial-news.ezerway.com</span>
+				</div>
+				<div class="counter-chip" id="vs-counter">1 / {totalSlides}</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<style>
+	* { box-sizing: border-box; }
+
+	.vs-stage {
+		min-height: 100vh;
+		background: #05030d;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+	}
+
+	.vs-root {
+		width: 1080px;
+		height: 1920px;
+		background: linear-gradient(165deg, #0b071a 0%, #110b29 48%, #07131e 100%);
+		color: #ffffff;
+		position: relative;
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		flex-shrink: 0;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.mesh-top {
+		position: absolute;
+		width: 820px;
+		height: 820px;
+		top: -260px;
+		left: -200px;
+		border-radius: 999px;
+		background: radial-gradient(circle, rgba(139, 92, 246, 0.35), transparent 70%);
+		filter: blur(80px);
+		pointer-events: none;
+	}
+
+	.mesh-bottom {
+		position: absolute;
+		width: 860px;
+		height: 860px;
+		bottom: -280px;
+		right: -220px;
+		border-radius: 999px;
+		background: radial-gradient(circle, rgba(16, 185, 129, 0.3), transparent 70%);
+		filter: blur(80px);
+		pointer-events: none;
+	}
+
+	.top-safe {
+		padding: 110px 84px 24px;
+		position: relative;
+		z-index: 5;
+		display: flex;
+		flex-direction: column;
+		gap: 28px;
+	}
+
+	.story-bars {
+		display: flex;
+		gap: 14px;
+	}
+
+	.story-seg {
+		flex: 1;
+		height: 10px;
+		background: rgba(255, 255, 255, 0.16);
+		border-radius: 999px;
+		overflow: hidden;
+		border: none;
+		padding: 0;
+		cursor: pointer;
+	}
+
+	.story-fill {
+		display: block;
+		height: 100%;
+		width: 0%;
+		background: linear-gradient(90deg, #a855f7, #a3e635);
+		border-radius: 999px;
+	}
+
+	.story-seg.done .story-fill { width: 100%; }
+	.story-seg.active .story-fill { width: 100%; transition: width 3.8s linear; }
+
+	.vs-topbar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.pill-brand {
+		background: rgba(168, 85, 247, 0.22);
+		border: 2px solid rgba(192, 132, 252, 0.45);
+		color: #e9d5ff;
+		font-size: 28px;
+		font-weight: 900;
+		letter-spacing: 0.08em;
+		padding: 14px 28px;
+		border-radius: 999px;
+	}
+
+	.pill-date {
+		font-size: 30px;
+		font-weight: 800;
+		color: #cbd5e1;
+	}
+
+	.slides-viewport {
+		flex: 1;
+		position: relative;
+		z-index: 4;
+		margin: 0 84px;
+	}
+
+	.slide-item {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 34px;
+		opacity: 0;
+		transform: scale(0.95);
+		pointer-events: none;
+		transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.slide-item.active {
+		opacity: 1;
+		transform: scale(1);
+		pointer-events: auto;
+	}
+
+	/* Slide 0 */
+	.money-badge {
+		align-self: flex-start;
+		background: linear-gradient(90deg, #84cc16, #22c55e);
+		color: #052e16;
+		font-size: 36px;
+		font-weight: 900;
+		padding: 16px 36px;
+		border-radius: 20px;
+		box-shadow: 0 16px 40px rgba(132, 204, 22, 0.35);
+	}
+
+	.hook-title {
+		font-size: 112px;
+		font-weight: 900;
+		line-height: 1.04;
+		letter-spacing: -0.03em;
+		margin: 0;
+	}
+
+	.hl-lime {
+		color: #bef264;
+	}
+
+	.hook-lead {
+		font-size: 36px;
+		line-height: 1.45;
+		color: #cbd5e1;
+		margin: 0;
+	}
+
+	.power-grid {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 22px;
+		margin-top: 16px;
+	}
+
+	.power-card {
+		background: rgba(255, 255, 255, 0.06);
+		border: 2px solid rgba(255, 255, 255, 0.14);
+		border-radius: 30px;
+		padding: 34px 20px;
+		text-align: center;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 12px;
+	}
+
+	.power-emoji { font-size: 56px; }
+	.power-num { font-size: 44px; font-weight: 900; line-height: 1.1; }
+	.power-lbl { font-size: 24px; font-weight: 700; color: #94a3b8; }
+
+	/* VS Slides */
+	.slide-kicker {
+		font-size: 30px;
+		font-weight: 800;
+		letter-spacing: 0.14em;
+		color: #c084fc;
+		text-align: center;
+	}
+
+	.slide-heading {
+		font-size: 72px;
+		font-weight: 900;
+		text-align: center;
+		margin: 0;
+		line-height: 1.08;
+	}
+
+	.vs-inline {
+		color: #bef264;
+		font-style: italic;
+		margin: 0 12px;
+	}
+
+	.vs-split-wrap {
+		display: flex;
+		flex-direction: column;
+		gap: 28px;
+		position: relative;
+	}
+
+	.vs-panel {
+		border-radius: 36px;
+		padding: 44px 42px;
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+	}
+
+	.panel-gold { background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(15, 23, 42, 0.9)); border: 3px solid rgba(251, 191, 36, 0.55); }
+	.panel-violet { background: linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(15, 23, 42, 0.9)); border: 3px solid rgba(192, 132, 252, 0.55); }
+	.panel-cyan { background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(15, 23, 42, 0.9)); border: 3px solid rgba(34, 211, 238, 0.55); }
+	.panel-rose { background: linear-gradient(135deg, rgba(244, 63, 94, 0.25), rgba(15, 23, 42, 0.9)); border: 3px solid rgba(251, 113, 133, 0.55); }
+	.panel-lime { background: linear-gradient(135deg, rgba(132, 204, 22, 0.24), rgba(15, 23, 42, 0.9)); border: 3px solid rgba(163, 230, 53, 0.55); }
+	.panel-amber { background: linear-gradient(135deg, rgba(249, 115, 22, 0.24), rgba(15, 23, 42, 0.9)); border: 3px solid rgba(251, 146, 60, 0.55); }
+
+	.panel-tag {
+		font-size: 30px;
+		font-weight: 900;
+		letter-spacing: 0.08em;
+		color: #e2e8f0;
+	}
+
+	.panel-big {
+		font-size: 98px;
+		font-weight: 900;
+		line-height: 1;
+		color: #ffffff;
+	}
+
+	.panel-unit {
+		font-size: 28px;
+		color: #cbd5e1;
+	}
+
+	.panel-meta {
+		display: flex;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 16px;
+		padding-top: 18px;
+		margin-top: 8px;
+		border-top: 2px solid rgba(255, 255, 255, 0.14);
+		font-size: 28px;
+		color: #cbd5e1;
+	}
+
+	.vs-circle {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		width: 112px;
+		height: 112px;
+		border-radius: 999px;
+		background: linear-gradient(135deg, #bef264, #22c55e);
+		color: #052e16;
+		font-size: 42px;
+		font-weight: 900;
+		font-style: italic;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border: 8px solid #0e0a21;
+		box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+		z-index: 3;
+	}
+
+	.insight-box {
+		background: rgba(255, 255, 255, 0.07);
+		border: 2px solid rgba(255, 255, 255, 0.14);
+		border-radius: 24px;
+		padding: 26px 32px;
+		font-size: 30px;
+		text-align: center;
+		color: #e2e8f0;
+	}
+
+	/* Poll Outro */
+	.poll-wrap {
+		display: flex;
+		flex-direction: column;
+		gap: 36px;
+	}
+
+	.poll-kicker {
+		font-size: 30px;
+		font-weight: 900;
+		color: #bef264;
+		text-align: center;
+		letter-spacing: 0.08em;
+	}
+
+	.poll-title {
+		font-size: 76px;
+		font-weight: 900;
+		line-height: 1.1;
+		text-align: center;
+		margin: 0;
+	}
+
+	.poll-options {
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+	}
+
+	.poll-opt {
+		display: flex;
+		align-items: center;
+		gap: 28px;
+		background: rgba(255, 255, 255, 0.08);
+		border: 3px solid rgba(255, 255, 255, 0.16);
+		border-radius: 28px;
+		padding: 32px 34px;
+		font-size: 34px;
+		font-weight: 800;
+	}
+
+	.opt-key {
+		width: 72px;
+		height: 72px;
+		border-radius: 20px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 38px;
+		font-weight: 900;
+		flex-shrink: 0;
+		color: #0b071a;
+	}
+
+	.opt-a .opt-key { background: #fbbf24; }
+	.opt-b .opt-key { background: #c084fc; }
+	.opt-c .opt-key { background: #38bdf8; }
+
+	.poll-cta {
+		text-align: center;
+		font-size: 32px;
+		color: #e2e8f0;
+		background: rgba(168, 85, 247, 0.2);
+		border: 2px solid rgba(192, 132, 252, 0.45);
+		padding: 24px 32px;
+		border-radius: 24px;
+	}
+
+	.bottom-safe {
+		padding: 24px 84px 120px;
+		position: relative;
+		z-index: 5;
+	}
+
+	.brand-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.brand-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 16px;
+		font-size: 30px;
+		font-weight: 800;
+		color: #e2e8f0;
+	}
+
+	.brand-dot {
+		width: 18px;
+		height: 18px;
+		border-radius: 999px;
+		background: #bef264;
+	}
+
+	.counter-chip {
+		font-size: 30px;
+		font-weight: 800;
+		color: #94a3b8;
+	}
+
+	.text-gold { color: #fbbf24; }
+	.text-cyan { color: #38bdf8; }
+	.text-lime { color: #bef264; }
+</style>
+
+<script>
+	const slides = document.querySelectorAll<HTMLElement>(".slide-item");
+	const segs = document.querySelectorAll<HTMLElement>(".story-seg");
+	const counter = document.getElementById("vs-counter");
+	const total = slides.length;
+	const INTERVAL_MS = 3800;
+	let idx = 0;
+	let timer: number | null = null;
+
+	function goTo(next: number) {
+		idx = ((next % total) + total) % total;
+		slides.forEach((s, i) => s.classList.toggle("active", i === idx));
+		segs.forEach((seg, i) => {
+			seg.classList.remove("active", "done");
+			if (i < idx) seg.classList.add("done");
+			if (i === idx) {
+				void seg.offsetWidth;
+				seg.classList.add("active");
+			}
+		});
+		if (counter) counter.textContent = `${idx + 1} / ${total}`;
+	}
+
+	function schedule() {
+		if (timer) clearTimeout(timer);
+		timer = window.setTimeout(() => {
+			goTo(idx + 1);
+			schedule();
+		}, INTERVAL_MS);
+	}
+
+	segs.forEach((seg) => {
+		seg.addEventListener("click", () => {
+			const target = Number(seg.dataset.targetIndex || "0");
+			goTo(target);
+			schedule();
+		});
+	});
+
+	document.addEventListener("keydown", (e) => {
+		if (e.key === "ArrowRight") { goTo(idx + 1); schedule(); }
+		if (e.key === "ArrowLeft") { goTo(idx - 1); schedule(); }
+	});
+
+	goTo(0);
+	schedule();
+</script>

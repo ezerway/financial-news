@@ -1,0 +1,11 @@
+---
+import BlankLayout from "@layouts/BlankLayout.astro";
+import BentoTrendSlider from "@components/BentoTrendSlider.astro";
+import { getVideoTrendSnapshot } from "@libs/videoTrendData";
+
+const data = await getVideoTrendSnapshot();
+---
+
+<BlankLayout title="Apple Keynote Bento Sparkline 9:16 Widget - Financial News">
+	<BentoTrendSlider data={data} />
+</BlankLayout>

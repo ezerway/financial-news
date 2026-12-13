@@ -81,9 +81,104 @@ const widgetCards = [
 		accent: "text-emerald-600 dark:text-emerald-400",
 	},
 ];
+const trendTemplates = [
+	{
+		id: "breaking",
+		badge: "BREAKING 60s",
+		title: locale === "en" ? "Breaking Market Pulse (9:16)" : "Mẫu 1: Tin Nóng Thị Trường 60s",
+		desc:
+			locale === "en"
+				? "High-contrast Bloomberg/News style with live hook, Gold/Oil/Gas spotlight & breaking ticker."
+				: "Phong cách Breaking News tương phản cao, hook giật tít, bảng tin Vàng/Xăng/Gas & ticker chạy ngang.",
+		href: "/videos/widget/breaking/",
+		accent: "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300",
+	},
+	{
+		id: "versus",
+		badge: "VIRAL VS • 100TR",
+		title: locale === "en" ? "100M VND Buying Power VS (9:16)" : "Mẫu 2: Cầm 100 Triệu Mua Được Gì? (VS)",
+		desc:
+			locale === "en"
+				? "Split-screen VS comparison: SJC vs 24K Ring, Motorbike vs Car fill-up, Hanoi vs HCMC Gas + poll CTA."
+				: "Chia đôi màn hình so sánh VS cực viral: SJC vs Nhẫn 24K, Xe máy vs Ô tô, Gas HN vs HCM + bình chọn comment.",
+		href: "/videos/widget/versus/",
+		accent: "bg-purple-50 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300",
+	},
+	{
+		id: "bento",
+		badge: "BENTO + SPARKLINE",
+		title: locale === "en" ? "Keynote Bento Glass & 7D Chart (9:16)" : "Mẫu 3: Apple Bento Glass & Biểu Đồ 7 Ngày",
+		desc:
+			locale === "en"
+				? "Luxury dark bento dashboard with pure SVG 7-day sparklines for SJC Gold & RON 95."
+				: "Phong cách Apple Keynote Bento sang trọng, tích hợp biểu đồ SVG 7 ngày cho Vàng SJC & Xăng RON 95.",
+		href: "/videos/widget/bento/",
+		accent: "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300",
+	},
+];
 ---
 
-<div class="space-y-8">
+<div class="space-y-10">
+	<!-- New Hot-Trend 9:16 Video Slide Templates (Live Scaled Preview) -->
+	<div>
+		<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+			<div>
+				<h2 class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+					{locale === "en" ? "Hot-Trend 9:16 Video Slide Templates (1080×1920)" : "Mẫu Video Slide 9:16 Hot Trend Mới (1080×1920)"}
+				</h2>
+				<p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+					{locale === "en"
+						? "Live interactive previews powered by today's real Gold, Oil & Gas data. Click top story bars or open Full 1080×1920 to record."
+						: "Xem trước trực tiếp với dữ liệu Vàng, Xăng, Gas thật hôm nay. Nhấn vào thanh story phía trên để chuyển slide hoặc mở Full 1080×1920 để quay."}
+				</p>
+			</div>
+		</div>
+
+		<div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+			{trendTemplates.map((tpl) => (
+				<div class="flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xs dark:border-white/10 dark:bg-gray-900/90">
+					<!-- Scaled 9:16 Phone Preview Frame -->
+					<div class="relative flex justify-center bg-gray-950 py-5">
+						<div class="relative h-[480px] w-[270px] overflow-hidden rounded-[28px] border-[5px] border-gray-800 bg-black shadow-2xl">
+							<iframe
+								src={tpl.href}
+								title={tpl.title}
+								loading="lazy"
+								class="pointer-events-auto origin-top-left border-0"
+								style="width: 1080px; height: 1920px; transform: scale(0.25);"
+							/>
+						</div>
+					</div>
+
+					<div class="flex flex-1 flex-col justify-between p-4">
+						<div>
+							<span class={`inline-block rounded-md px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider ${tpl.accent}`}>
+								{tpl.badge}
+							</span>
+							<h3 class="mt-2 text-base font-bold text-gray-900 dark:text-white">
+								{tpl.title}
+							</h3>
+							<p class="mt-1 text-xs leading-relaxed text-gray-600 dark:text-gray-300">
+								{tpl.desc}
+							</p>
+						</div>
+
+						<div class="mt-4 flex items-center gap-2 border-t border-gray-100 pt-3 dark:border-white/10">
+							<a
+								href={tpl.href}
+								target="_blank"
+								class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-indigo-500"
+							>
+								<span>{locale === "en" ? "Open Full 1080×1920" : "Mở Full 1080×1920"}</span>
+								<span aria-hidden="true">↗</span>
+							</a>
+						</div>
+					</div>
+				</div>
+			))}
+		</div>
+	</div>
+
 	<!-- Live 9:16 Price Video Widgets -->
 	<div>
 		<h2 class="mb-4 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
