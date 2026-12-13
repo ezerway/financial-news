@@ -36,7 +36,11 @@ export async function getStaticPaths() {
 	return paths;
 }
 
+const TOP_GAS_PROVINCES = new Set(["ha-noi", "ho-chi-minh", "da-nang", "hai-phong", "can-tho"]);
+
 const { province, row, latestDate, allItems, allProvinces } = Astro.props;
+const currentSlug = toSeoSlug(province);
+const isTopProvince = TOP_GAS_PROVINCES.has(currentSlug);
 const dateLabel = formatSeoDate(latestDate, "vi");
 const p12 = Number(row.type_1_price || 0).toLocaleString("vi-VN");
 const p45 = Number(row.type_2_price || 0).toLocaleString("vi-VN");
@@ -72,6 +76,7 @@ const breadcrumbs = [
 	description={pageDesc}
 	faqs={faqs}
 	breadcrumbs={breadcrumbs}
+	noindex={!isTopProvince}
 	hasEnVersion={false}
 	enFallbackPath="/en/gas/"
 >

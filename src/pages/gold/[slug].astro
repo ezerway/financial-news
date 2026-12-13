@@ -33,7 +33,11 @@ export async function getStaticPaths() {
 	return paths;
 }
 
+const TOP_GOLD_TYPES = new Set(["sjc", "24k", "999", "pnj", "22k"]);
+
 const { row, latestDate, allItems, latestRows } = Astro.props;
+const currentSlug = toSeoSlug(row.masp || row.tensp);
+const isTopGold = TOP_GOLD_TYPES.has(currentSlug);
 const dateLabel = formatSeoDate(latestDate, "vi");
 const buyNum = Number(String(row.giamua || 0).replace(/,/g, ""));
 const sellNum = Number(String(row.giaban || 0).replace(/,/g, ""));
@@ -75,6 +79,7 @@ const breadcrumbs = [
 	description={pageDesc}
 	faqs={faqs}
 	breadcrumbs={breadcrumbs}
+	noindex={!isTopGold}
 	hasEnVersion={false}
 	enFallbackPath="/en/gold/"
 >

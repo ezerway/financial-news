@@ -170,7 +170,7 @@ To retain domain authority, capture outbound traffic analytics, and boost on-sit
 - **Search Engine Safe (SEO)**:
   - `Layout.astro` accepts `noindex={true}`, rendering `<meta name="robots" content="noindex, nofollow, noarchive" />`.
   - Filtered out from `sitemap-0.xml` via `astro.config.mjs` sitemap filter option.
-  - Explicitly disallowed in `src/pages/robots.txt.ts` (`Disallow: /go/`, `Disallow: /en/go/`).
+  - Allowed in `src/pages/robots.txt.ts` so search crawlers can read the `noindex` meta tag rather than reporting `Blocked by robots.txt` in Google Search Console.
 - **Layout & Responsive Vertical Spacing**:
   - `Layout.astro` accepts `showHeader={false}` to strip redundant `<h1>` headers and reduce top padding.
   - Bridge container applies `my-auto` for balanced vertical viewport centering and `pb-16 sm:pb-24` ensuring plenty of breathing room above the footer.

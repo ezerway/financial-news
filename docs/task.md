@@ -172,4 +172,8 @@
   - [x] Implement `public/sw.js` Service Worker (Network-First for HTML navigations with `/offline/` fallback, Stale-While-Revalidate for `/api/` & `/data/`, Cache-First for `/_astro/` & static assets, bypass `/go/`).
   - [x] Create `src/pages/offline.astro` (`noindex={true}`, excluded from sitemap) and wire PWA meta tags, Service Worker registration, and `beforeinstallprompt` Install App button in `src/layouts/Layout.astro`.
 - [x] Implement percentage change indicators (+/- %) comparing current day prices to previous day.
+- [x] Google Search Console Indexing Fixes (`Blocked by robots.txt`, `Crawled - currently not indexed`, `Page with redirect`):
+  - [x] Remove `Disallow: /go/` and `Disallow: /en/go/` from `src/pages/robots.txt.ts` so Googlebot can read the `<meta name="robots" content="noindex, nofollow, noarchive">` directive instead of reporting `Blocked by robots.txt`.
+  - [x] Add `noindex` on non-top programmatic `/gas/[slug]/` and `/gold/[slug]/` pages (matching sitemap curation in `astro.config.mjs`) to resolve `Crawled - currently not indexed` validation failures.
+  - [x] Ensure footer brand link in `src/layouts/Layout.astro` uses trailing slash (`${siteUrl}/`).
 - [ ] Enhance mobile table horizontal scrolling and accessibility.
