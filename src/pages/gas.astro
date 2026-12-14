@@ -62,14 +62,19 @@ const chart = toChart(items, "title", "type_1_price", 30, [
             Tra cứu Giá Gas chi tiết theo 34 Tỉnh / Thành phố
         </h2>
         <div class="flex flex-wrap gap-2">
-            {(items.at(-1)?.data || []).map((r: any) => (
+            {(items.at(-1)?.data || []).map((r: any) => {
+                const slug = toSeoSlug(r.title);
+                const isTop = new Set(["ha-noi", "ho-chi-minh", "da-nang", "hai-phong", "can-tho"]).has(slug);
+                return (
                 <a
-                    href={`/gas/${toSeoSlug(r.title)}/`}
+                    href={`/gas/${slug}/`}
+                    rel={!isTop ? "nofollow" : undefined}
                     class="rounded-lg bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 transition hover:bg-emerald-50 hover:text-emerald-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-emerald-950/60"
                 >
                     Giá gas {r.title}
                 </a>
-            ))}
+                );
+            })}
         </div>
     </section>
 </Layout>

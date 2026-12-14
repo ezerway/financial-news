@@ -57,14 +57,19 @@ const chart = toChart(items, "masp", "giaban", 30, [
             Xem chi tiết theo từng loại Vàng hôm nay
         </h2>
         <div class="flex flex-wrap gap-2">
-            {(items.at(-1)?.data || []).map((r: any) => (
+            {(items.at(-1)?.data || []).map((r: any) => {
+                const slug = toSeoSlug(r.masp || r.tensp);
+                const isTop = new Set(["sjc", "n24k", "24k", "999", "pnj", "22k"]).has(slug);
+                return (
                 <a
-                    href={`/gold/${toSeoSlug(r.masp || r.tensp)}/`}
+                    href={`/gold/${slug}/`}
+                    rel={!isTop ? "nofollow" : undefined}
                     class="rounded-lg bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 transition hover:bg-amber-50 hover:text-amber-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-amber-950/60"
                 >
                     {r.tensp} ({r.masp})
                 </a>
-            ))}
+                );
+            })}
         </div>
     </section>
 </Layout>

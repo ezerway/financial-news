@@ -33,7 +33,7 @@ export async function getStaticPaths() {
 	return paths;
 }
 
-const TOP_GOLD_TYPES = new Set(["sjc", "24k", "999", "pnj", "22k"]);
+const TOP_GOLD_TYPES = new Set(["sjc", "n24k", "24k", "999", "pnj", "22k"]);
 
 const { row, latestDate, allItems, latestRows } = Astro.props;
 const currentSlug = toSeoSlug(row.masp || row.tensp);
@@ -131,9 +131,12 @@ const breadcrumbs = [
 				</a>
 			</div>
 			<div class="flex flex-wrap gap-2">
-				{latestRows.map((r: any) => (
+				{latestRows.map((r: any) => {
+					const rSlug = toSeoSlug(r.masp || r.tensp);
+					return (
 					<a
-						href={`/gold/${toSeoSlug(r.masp || r.tensp)}/`}
+						href={`/gold/${rSlug}/`}
+						rel={!TOP_GOLD_TYPES.has(rSlug) ? "nofollow" : undefined}
 						class={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
 							r.masp === row.masp
 								? "bg-amber-600 text-white"
@@ -142,7 +145,8 @@ const breadcrumbs = [
 					>
 						{r.tensp} ({r.masp})
 					</a>
-				))}
+					);
+				})}
 			</div>
 		</section>
 	</div>

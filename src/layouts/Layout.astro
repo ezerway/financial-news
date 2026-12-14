@@ -221,8 +221,7 @@ const schemaOrg = {
 		<link rel="alternate" type="application/rss+xml" title="Financial News RSS Feed" href="/rss.xml" />
 		<meta name="ai-content-declaration" content="official financial data snapshots" />
 
-		<!-- Hreflang Tags -->
-		{hasEnVersion ? (
+		{!noindex && (hasEnVersion ? (
 			<>
 				<link rel="alternate" hreflang="vi" href={viURL} />
 				<link rel="alternate" hreflang="en" href={enURL} />
@@ -233,7 +232,7 @@ const schemaOrg = {
 				<link rel="alternate" hreflang={currentLocale} href={canonicalURL} />
 				<link rel="alternate" hreflang="x-default" href={canonicalURL} />
 			</>
-		)}
+		))}
 
 		<!-- OpenGraph / Facebook -->
 		<meta property="og:type" content={type} />

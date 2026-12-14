@@ -142,6 +142,7 @@ const breadcrumbs = [
 				{allProvinces.map((p: any) => (
 					<a
 						href={`/gas/${p.slug}/`}
+						rel={!TOP_GAS_PROVINCES.has(p.slug) ? "nofollow" : undefined}
 						class={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
 							p.title === province
 								? "bg-indigo-600 text-white"

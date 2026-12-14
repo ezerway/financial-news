@@ -47,7 +47,7 @@ jobs:
       - name: Deploy files via Rsync
         uses: burnett01/rsync-deployments@v9
         with:
-          switches: -rlptDvz --delete --no-perms --omit-dir-times
+          switches: -rlptDvz --delete --no-perms --omit-dir-times --filter='P /news/*/' --filter='P /en/news/*/'
           path: ./dist/
           remote_path: /home/ezerway-financial-news/htdocs/financial-news.ezerway.com/public
           remote_host: ${{ secrets.VPS_HOST }}

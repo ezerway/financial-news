@@ -14,26 +14,49 @@ async function main() {
     return;
   }
 
+  // Ensure feed fetches up to 200 published articles so older indexed pages do not drop out into 404s
+  let resolvedFeedUrl = feedUrl;
+  try {
+    const parsedUrl = new URL(feedUrl);
+    if (!parsedUrl.searchParams.has('limit')) {
+      parsedUrl.searchParams.set('limit', '200');
+    }
+    resolvedFeedUrl = parsedUrl.toString();
+  } catch {
+    // Keep original feedUrl if URL parsing fails
+  }
+
   const headers = { Accept: 'application/json' };
   if (apiKey) {
     headers['X-API-Key'] = apiKey;
   }
 
   let payload;
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 10000);
-    const res = await fetch(feedUrl, { headers, signal: controller.signal });
-    clearTimeout(timer);
+  const maxAttempts = 3;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+      const res = await fetch(resolvedFeedUrl, { headers, signal: controller.signal });
+      clearTimeout(timer);
 
-    if (!res.ok) {
-      console.warn(`[sync-news] Remote feed returned HTTP ${res.status}; skipping sync.`);
-      return;
+      if (!res.ok) {
+        console.warn(`[sync-news] Attempt ${attempt}/${maxAttempts}: Remote feed returned HTTP ${res.status}.`);
+      } else {
+        payload = await res.json();
+        break;
+      }
+    } catch (err) {
+      console.warn(`[sync-news] Attempt ${attempt}/${maxAttempts}: Could not reach ${resolvedFeedUrl}: ${err.message}`);
     }
 
-    payload = await res.json();
-  } catch (err) {
-    console.warn(`[sync-news] Could not reach ${feedUrl}: ${err.message}. Using local snapshots.`);
+    if (attempt < maxAttempts) {
+      await new Promise((r) => setTimeout(r, 2000 * attempt));
+    }
+  }
+
+  if (!payload) {
+    console.warn('[sync-news] All remote sync attempts failed. Using local snapshots.');
     return;
   }
 
