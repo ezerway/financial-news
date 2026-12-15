@@ -61,124 +61,96 @@ const platformMeta: Record<string, { label: string; cls: string }> = {
 	},
 };
 
+const siteUrl = Astro.site ? Astro.site.origin : "https://financial-news.ezerway.com";
+const todayIso = new Date().toISOString();
+
 const widgetCards = [
 	{
 		title: locale === "en" ? "Daily Gold Price Reel (9:16)" : "Video Giá Vàng Hôm Nay (9:16)",
+		description:
+			locale === "en"
+				? "Daily 9:16 short video update of Vietnam SJC, 24K Ring, and PNJ gold prices with day-before comparison."
+				: "Bản tin video ngắn 9:16 cập nhật bảng giá vàng SJC, vàng nhẫn 24K và PNJ hôm nay kèm biến động so với hôm qua.",
 		href: getLocalizedPath("/gold/widget/", locale),
+		pageHref: getLocalizedPath("/gold/", locale),
 		badge: "SJC • 24K",
 		accent: "text-amber-600 dark:text-amber-400",
 	},
 	{
 		title: locale === "en" ? "Daily Fuel Price Reel (9:16)" : "Video Giá Xăng Dầu Hôm Nay (9:16)",
+		description:
+			locale === "en"
+				? "Daily 9:16 short video update of official Petrolimex RON 95, E5 RON 92, and Diesel prices in Zone 1 and Zone 2."
+				: "Bản tin video ngắn 9:16 cập nhật giá xăng dầu Petrolimex RON 95, E5 RON 92 và dầu DO Vùng 1 & Vùng 2 hôm nay.",
 		href: getLocalizedPath("/oil/widget/", locale),
+		pageHref: getLocalizedPath("/oil/", locale),
 		badge: "Petrolimex",
 		accent: "text-blue-600 dark:text-blue-400",
 	},
 	{
 		title: locale === "en" ? "Daily Gas Price Reel (9:16)" : "Video Giá Gas Hôm Nay (9:16)",
+		description:
+			locale === "en"
+				? "Daily 9:16 short video update of retail 12kg and commercial 45kg LPG gas prices across 34 provinces in Vietnam."
+				: "Bản tin video ngắn 9:16 cập nhật giá gas bình 12kg và 45kg hôm nay tại 34 tỉnh thành Việt Nam.",
 		href: getLocalizedPath("/gas/widget/", locale),
+		pageHref: getLocalizedPath("/gas/", locale),
 		badge: "12KG • 45KG",
 		accent: "text-emerald-600 dark:text-emerald-400",
 	},
 ];
-const trendTemplates = [
-	{
-		id: "breaking",
-		badge: "BREAKING 60s",
-		title: locale === "en" ? "Breaking Market Pulse (9:16)" : "Mẫu 1: Tin Nóng Thị Trường 60s",
-		desc:
-			locale === "en"
-				? "High-contrast Bloomberg/News style with live hook, Gold/Oil/Gas spotlight & breaking ticker."
-				: "Phong cách Breaking News tương phản cao, hook giật tít, bảng tin Vàng/Xăng/Gas & ticker chạy ngang.",
-		href: "/videos/widget/breaking/",
-		accent: "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300",
-	},
-	{
-		id: "versus",
-		badge: "VIRAL VS • 100TR",
-		title: locale === "en" ? "100M VND Buying Power VS (9:16)" : "Mẫu 2: Cầm 100 Triệu Mua Được Gì? (VS)",
-		desc:
-			locale === "en"
-				? "Split-screen VS comparison: SJC vs 24K Ring, Motorbike vs Car fill-up, Hanoi vs HCMC Gas + poll CTA."
-				: "Chia đôi màn hình so sánh VS cực viral: SJC vs Nhẫn 24K, Xe máy vs Ô tô, Gas HN vs HCM + bình chọn comment.",
-		href: "/videos/widget/versus/",
-		accent: "bg-purple-50 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300",
-	},
-	{
-		id: "bento",
-		badge: "BENTO + SPARKLINE",
-		title: locale === "en" ? "Keynote Bento Glass & 7D Chart (9:16)" : "Mẫu 3: Apple Bento Glass & Biểu Đồ 7 Ngày",
-		desc:
-			locale === "en"
-				? "Luxury dark bento dashboard with pure SVG 7-day sparklines for SJC Gold & RON 95."
-				: "Phong cách Apple Keynote Bento sang trọng, tích hợp biểu đồ SVG 7 ngày cho Vàng SJC & Xăng RON 95.",
-		href: "/videos/widget/bento/",
-		accent: "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300",
-	},
-];
+
+const videoObjectsSchema = {
+	"@context": "https://schema.org",
+	"@type": "ItemList",
+	"itemListElement": [
+		...widgetCards.map((card, idx) => ({
+			"@type": "ListItem",
+			"position": idx + 1,
+			"item": {
+				"@type": "VideoObject",
+				"name": card.title,
+				"description": card.description,
+				"thumbnailUrl": `${siteUrl}/images/og-cover.png`,
+				"uploadDate": todayIso,
+				"embedUrl": `${siteUrl}${card.href}`,
+				"url": `${siteUrl}${card.pageHref}`,
+				"inLanguage": locale,
+				"publisher": {
+					"@type": "Organization",
+					"name": "Financial News",
+					"url": siteUrl,
+				},
+			},
+		})),
+		...videos.slice(0, 10).map((vid, idx) => {
+			const primaryUrl = Object.values(vid.social_links || {}).find(Boolean) || `${siteUrl}${getLocalizedPath("/videos/", locale)}`;
+			return {
+				"@type": "ListItem",
+				"position": widgetCards.length + idx + 1,
+				"item": {
+					"@type": "VideoObject",
+					"name": vid.title,
+					"description": vid.caption || vid.title,
+					"thumbnailUrl": `${siteUrl}/images/og-cover.png`,
+					"uploadDate": vid.published_at || todayIso,
+					"contentUrl": primaryUrl,
+					"inLanguage": vid.language || locale,
+					"publisher": {
+						"@type": "Organization",
+						"name": "Financial News",
+						"url": siteUrl,
+					},
+				},
+			};
+		}),
+	],
+};
 ---
 
-<div class="space-y-10">
-	<!-- New Hot-Trend 9:16 Video Slide Templates (Live Scaled Preview) -->
-	<div>
-		<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-			<div>
-				<h2 class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-					{locale === "en" ? "Hot-Trend 9:16 Video Slide Templates (1080×1920)" : "Mẫu Video Slide 9:16 Hot Trend Mới (1080×1920)"}
-				</h2>
-				<p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-					{locale === "en"
-						? "Live interactive previews powered by today's real Gold, Oil & Gas data. Click top story bars or open Full 1080×1920 to record."
-						: "Xem trước trực tiếp với dữ liệu Vàng, Xăng, Gas thật hôm nay. Nhấn vào thanh story phía trên để chuyển slide hoặc mở Full 1080×1920 để quay."}
-				</p>
-			</div>
-		</div>
+<script type="application/ld+json" set:html={JSON.stringify(videoObjectsSchema)} />
 
-		<div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-			{trendTemplates.map((tpl) => (
-				<div class="flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xs dark:border-white/10 dark:bg-gray-900/90">
-					<!-- Scaled 9:16 Phone Preview Frame -->
-					<div class="relative flex justify-center bg-gray-950 py-5">
-						<div class="relative h-[480px] w-[270px] overflow-hidden rounded-[28px] border-[5px] border-gray-800 bg-black shadow-2xl">
-							<iframe
-								src={tpl.href}
-								title={tpl.title}
-								loading="lazy"
-								class="pointer-events-auto origin-top-left border-0"
-								style="width: 1080px; height: 1920px; transform: scale(0.25);"
-							/>
-						</div>
-					</div>
-
-					<div class="flex flex-1 flex-col justify-between p-4">
-						<div>
-							<span class={`inline-block rounded-md px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider ${tpl.accent}`}>
-								{tpl.badge}
-							</span>
-							<h3 class="mt-2 text-base font-bold text-gray-900 dark:text-white">
-								{tpl.title}
-							</h3>
-							<p class="mt-1 text-xs leading-relaxed text-gray-600 dark:text-gray-300">
-								{tpl.desc}
-							</p>
-						</div>
-
-						<div class="mt-4 flex items-center gap-2 border-t border-gray-100 pt-3 dark:border-white/10">
-							<a
-								href={tpl.href}
-								target="_blank"
-								class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-indigo-500"
-							>
-								<span>{locale === "en" ? "Open Full 1080×1920" : "Mở Full 1080×1920"}</span>
-								<span aria-hidden="true">↗</span>
-							</a>
-						</div>
-					</div>
-				</div>
-			))}
-		</div>
-	</div>
-
+<div class="space-y-8">
 	<!-- Live 9:16 Price Video Widgets -->
 	<div>
 		<h2 class="mb-4 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">

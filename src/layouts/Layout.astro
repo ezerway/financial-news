@@ -140,6 +140,13 @@ const schemaOrg = {
           }
         }
       ]
+    }, {
+      "@type": "Table",
+      "@id": `${canonicalURL}#table`,
+      "about": displayHeading,
+      "description": displayDescription,
+      "url": canonicalURL,
+      "inLanguage": currentLocale
     }] : []),
     {
       "@type": "BreadcrumbList",
@@ -176,7 +183,12 @@ const schemaOrg = {
       "datePublished": publishedTime || new Date().toISOString(),
       "dateModified": publishedTime || new Date().toISOString(),
       "inLanguage": currentLocale,
-      "author": { "@id": `${siteUrl}/#organization` },
+      "author": {
+        "@type": "Organization",
+        "@id": `${siteUrl}/#organization`,
+        "name": currentLocale === "en" ? "Financial News Editorial Team" : "Ban Biên Tập Financial News",
+        "url": `${siteUrl}${getLocalizedPath("/about/", currentLocale)}`
+      },
       "publisher": { "@id": `${siteUrl}/#organization` },
       "mainEntityOfPage": { "@type": "WebPage", "@id": canonicalURL }
     }] : []),

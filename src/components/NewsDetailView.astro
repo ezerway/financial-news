@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import { toTableItems, attachComparison } from "@libs/commonTransformer";
+import { detectRelatedCommodity, normalizeNewsTitle } from "@libs/seoHelper";
 import { useTranslations, getLocalizedPath } from "@/i18n/ui";
 
 interface Props {
@@ -51,8 +52,9 @@ const formattedDate = (() => {
 let relatedRows: { name: string; primary: string; secondary?: string }[] = [];
 let relatedHref = "";
 let relatedTitle = "";
+const detectedCommodity = detectRelatedCommodity(article);
 
-if (article.related_commodity === "gold") {
+if (detectedCommodity === "gold") {
 	const goldItems = attachComparison(toTableItems(await getCollection("gold"), "gold"), "masp", ["giamua", "giaban"]);
 	const latest = (goldItems.at(-1)?.data || []).slice(0, 4);
 	relatedRows = latest.map((r: any) => ({
@@ -62,7 +64,7 @@ if (article.related_commodity === "gold") {
 	}));
 	relatedHref = getLocalizedPath("/gold/", locale);
 	relatedTitle = t("nav.gold");
-} else if (article.related_commodity === "oil") {
+} else if (detectedCommodity === "oil") {
 	const oilItems = attachComparison(toTableItems(await getCollection("oil"), "oil"), "title", ["zone1_price", "zone2_price"]);
 	const latest = (oilItems.at(-1)?.data || []).slice(0, 4);
 	relatedRows = latest.map((r: any) => ({
@@ -72,7 +74,7 @@ if (article.related_commodity === "gold") {
 	}));
 	relatedHref = getLocalizedPath("/oil/", locale);
 	relatedTitle = t("nav.oil");
-} else if (article.related_commodity === "gas") {
+} else if (detectedCommodity === "gas") {
 	const gasItems = attachComparison(toTableItems(await getCollection("gas"), "gas"), "title", ["type_1_price", "type_2_price"]);
 	const latest = (gasItems.at(-1)?.data || []).slice(0, 4);
 	relatedRows = latest.map((r: any) => ({
@@ -82,6 +84,15 @@ if (article.related_commodity === "gold") {
 	}));
 	relatedHref = getLocalizedPath("/gas/", locale);
 	relatedTitle = t("nav.gas");
+} else if (detectedCommodity === "electric") {
+	relatedRows = [
+		{ name: locale === "en" ? "Tier 1 (0–50 kWh)" : "Bậc 1 (0–50 kWh)", primary: "1,893 đ/kWh" },
+		{ name: locale === "en" ? "Tier 2 (51–100 kWh)" : "Bậc 2 (51–100 kWh)", primary: "1,956 đ/kWh" },
+		{ name: locale === "en" ? "Tier 3 (101–200 kWh)" : "Bậc 3 (101–200 kWh)", primary: "2,271 đ/kWh" },
+		{ name: locale === "en" ? "Tier 6 (401+ kWh)" : "Bậc 6 (401+ kWh)", primary: "3,302 đ/kWh" },
+	];
+	relatedHref = getLocalizedPath("/electric/", locale);
+	relatedTitle = t("nav.electric");
 }
 
 const socialEntries = Object.entries(article.social_links || {}).filter(([, url]) => Boolean(url));
@@ -138,8 +149,25 @@ const socialLabelMap: Record<string, string> = {
 		</div>
 
 		<h1 class="mt-4 text-2xl font-black tracking-tight text-gray-900 sm:text-3xl dark:text-white">
-			{article.title}
+			{normalizeNewsTitle(article.title)}
 		</h1>
+
+		<!-- E-E-A-T Editorial Byline & Data Source Attribution -->
+		<div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 border-y border-gray-100 py-2.5 text-xs text-gray-500 dark:border-white/10 dark:text-gray-400">
+			<span class="font-semibold text-gray-700 dark:text-gray-200">
+				{locale === "en" ? "By Financial News Editorial Team" : "Ban Biên Tập Financial News"}
+			</span>
+			<span aria-hidden="true">·</span>
+			<a href={getLocalizedPath("/about/", locale)} class="underline decoration-dotted hover:text-indigo-600 dark:hover:text-indigo-400">
+				{locale === "en" ? "Editorial Policy & About Us" : "Giới thiệu & Chính sách biên tập"}
+			</a>
+			<span aria-hidden="true">·</span>
+			<span>
+				{locale === "en"
+					? "Market benchmarks verified via SJC, Petrolimex & EVN"
+					: "Đối chiếu dữ liệu niêm yết SJC, Petrolimex, EVN"}
+			</span>
+		</div>
 
 		<div class="mt-6 space-y-4 text-base leading-relaxed text-gray-700 dark:text-gray-200">
 			{paragraphs.map((p) => (

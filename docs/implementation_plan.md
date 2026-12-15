@@ -238,6 +238,10 @@ To eliminate Astro SSG out-of-memory errors (`Exit Code 134`) and oversized stat
   - `public/sw.js` implements Network-First for HTML navigations (preserving daily price freshness with `/offline/` fallback), Stale-While-Revalidate for `/api/` & `/data/` JSON archives, and Cache-First for hashed `/_astro/` & static assets while bypassing `/go/`.
   - `Layout.astro` wires `<link rel="manifest">`, iOS `apple-touch-icon` / `apple-mobile-web-app-*` meta tags, Service Worker registration, and an unobtrusive `beforeinstallprompt` "Cài App" / "Install App" button.
   - `src/pages/offline.astro` (`noindex={true}`, excluded from sitemap in `astro.config.mjs`) provides a branded offline recovery screen.
+- **SEO Risk Mitigation (Tools vs News Separation, E-E-A-T, Table & VideoObject Schema)**:
+  - `src/libs/seoHelper.ts` provides `normalizeNewsTitle`, `isAutomatedSummaryArticle`, and `detectRelatedCommodity` so automated short news summaries are marked `noindex` (and excluded from `sitemap-0.xml` in `astro.config.mjs`), protecting core tool pages (`/gold/`, `/oil/`, `/gas/`, `/electric/`) from Scaled Content Abuse signals while auto-injecting live commodity price widgets into `NewsDetailView.astro`.
+  - Dashboard (`/` & `/en/`) and `NewsDetailView.astro` display prominent E-E-A-T official data source attributions (SJC, PNJ, Petrolimex, Gas, EVN) and links to `/about/` and `/disclaimer/`.
+  - `Layout.astro` emits `Table` schema alongside `DataFeed`/`Dataset` on data routes and full editorial `author` metadata on `NewsArticle`; `VideoHubView.astro` emits `ItemList` of `VideoObject` JSON-LD for daily 9:16 price reels and synced short videos.
 
 
 

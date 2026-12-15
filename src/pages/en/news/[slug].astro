@@ -2,6 +2,7 @@
 import Layout from "@layouts/Layout.astro";
 import NewsDetailView from "@components/NewsDetailView.astro";
 import { getCollection } from "astro:content";
+import { normalizeNewsTitle, isAutomatedSummaryArticle } from "@libs/seoHelper";
 
 export async function getStaticPaths() {
 	const entries = await getCollection("news");
@@ -14,20 +15,23 @@ export async function getStaticPaths() {
 }
 
 const { article } = Astro.props;
+const cleanTitle = normalizeNewsTitle(article.title);
+const shouldNoindex = isAutomatedSummaryArticle(article);
 ---
 
 <Layout
-	title={`${article.title} - Financial News`}
+	title={`${cleanTitle} - Financial News`}
 	description={article.summary}
 	type="article"
+	noindex={shouldNoindex}
 	showHeader={false}
 	hasEnVersion={false}
 	publishedTime={article.published_at}
 	breadcrumbs={[
 		{ name: "Dashboard", url: "/en/" },
 		{ name: "News", url: "/en/news/" },
-		{ name: article.title, url: `/en/news/${article.slug}/` },
+		{ name: cleanTitle, url: `/en/news/${article.slug}/` },
 	]}
 >
-	<NewsDetailView article={article} locale="en" />
+	<NewsDetailView article={{ ...article, title: cleanTitle }} locale="en" />
 </Layout>

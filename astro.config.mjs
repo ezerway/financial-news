@@ -45,7 +45,8 @@ export default defineConfig({
           page.includes('/widget/') ||
           page.includes('/404') ||
           page.includes('/offline') ||
-          /\/(embed|disclaimer|privacy)\/$/.test(page)
+          /\/(embed|disclaimer|privacy)\/$/.test(page) ||
+          /\/news\/[^/]+\/$/.test(page)
         ) {
           return false;
         }

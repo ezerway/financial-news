@@ -176,8 +176,8 @@
   - [x] Remove `Disallow: /go/` and `Disallow: /en/go/` from `src/pages/robots.txt.ts` so Googlebot can read the `<meta name="robots" content="noindex, nofollow, noarchive">` directive instead of reporting `Blocked by robots.txt`.
   - [x] Add `noindex` on non-top programmatic `/gas/[slug]/` and `/gold/[slug]/` pages (matching sitemap curation in `astro.config.mjs`) to resolve `Crawled - currently not indexed` validation failures.
   - [x] Ensure footer brand link in `src/layouts/Layout.astro` uses trailing slash (`${siteUrl}/`).
-- [x] Hot-Trend 9:16 Video Slide Templates (1080×1920):
-  - [x] Create shared live market snapshot & 7-day sparkline helper `src/libs/videoTrendData.ts`.
-  - [x] Build 3 viral 9:16 templates: `BreakingTrendSlider.astro` (`/videos/widget/breaking/`), `VersusTrendSlider.astro` (`/videos/widget/versus/`), and `BentoTrendSlider.astro` (`/videos/widget/bento/`).
-  - [x] Add live scaled 9:16 phone-frame preview gallery to `src/components/VideoHubView.astro`.
+- [x] SEO Risk Mitigation & Action Plan Hardening (News vs Tools separation, E-E-A-T, Table & VideoObject Schema):
+  - [x] Add `normalizeNewsTitle`, `isAutomatedSummaryArticle`, and `detectRelatedCommodity` in `src/libs/seoHelper.ts` to fix lowercase/malformed news titles, automatically apply `noindex` to short third-party summary articles in `/news/[slug]/` & `/en/news/[slug]/` (and exclude `/news/[slug]/` from `sitemap-0.xml` in `astro.config.mjs`), and auto-embed live commodity price widgets/links (Gold, Oil, Gas, Electric) in `NewsDetailView.astro`.
+  - [x] Add E-E-A-T official data source attribution bars (SJC, PNJ, Petrolimex, Gas, EVN + `/about/` & `/disclaimer/` links) to Dashboard (`/` & `/en/`) and editorial byline to `NewsDetailView.astro`.
+  - [x] Upgrade `Layout.astro` JSON-LD `@graph` with `Table` schema on commodity data routes and full `NewsArticle` editorial `author` metadata; add `ItemList`/`VideoObject` JSON-LD schema to `VideoHubView.astro` (`/videos/` & `/en/videos/`).
 - [ ] Enhance mobile table horizontal scrolling and accessibility.

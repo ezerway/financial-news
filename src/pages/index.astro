@@ -4,6 +4,7 @@ import { getCollection } from "astro:content";
 import Table from "@components/Table.astro";
 import MarketTicker from "@components/MarketTicker.astro";
 import { toTableItems, attachComparison } from "@libs/commonTransformer";
+import { normalizeNewsTitle } from "@libs/seoHelper";
 import { useTranslations, getLocalizedPath } from "@/i18n/ui";
 
 const currentLocale = (Astro.currentLocale || "vi") as "vi" | "en";
@@ -35,6 +36,17 @@ try {
 		locale={currentLocale}
 	/>
 
+	<!-- E-E-A-T Official Data Source Attribution -->
+	<div class="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gray-200/80 bg-white/80 px-4 py-2.5 text-xs text-gray-600 dark:border-white/10 dark:bg-gray-900/60 dark:text-gray-300">
+		<span>
+			<strong>Nguồn dữ liệu chính thức:</strong> Tổng hợp &amp; cập nhật định kỳ từ hệ thống niêm yết SJC, PNJ, Petrolimex, đại lý Gas và Tập đoàn Điện lực Việt Nam (EVN).
+		</span>
+		<span class="flex items-center gap-3 shrink-0">
+			<a href="/about/" class="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Giới thiệu &amp; Biên tập</a>
+			<a href="/disclaimer/" class="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Miễn trừ trách nhiệm</a>
+		</span>
+	</div>
+
 	{latestNews.length > 0 && (
 		<section class="mb-6">
 			<div class="mb-3 flex items-center justify-between">
@@ -61,7 +73,7 @@ try {
 							<span class="text-gray-400">{art.geo}</span>
 						</div>
 						<h3 class="mt-2 line-clamp-2 text-sm font-bold text-gray-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
-							{art.title}
+							{normalizeNewsTitle(art.title)}
 						</h3>
 						<p class="mt-1.5 line-clamp-2 text-xs text-gray-500 dark:text-gray-400">
 							{art.summary}

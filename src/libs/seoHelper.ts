@@ -216,3 +216,57 @@ export function buildElectricSeo(locale: "vi" | "en") {
 		] as FaqItem[],
 	};
 }
+
+/**
+ * Normalize news article titles to prevent all-lowercase or malformed headlines on SERPs.
+ */
+export function normalizeNewsTitle(rawTitle: string): string {
+	const cleaned = String(rawTitle || "").replace(/\s+/g, " ").trim();
+	if (!cleaned) return "";
+	const isAllLower = cleaned === cleaned.toLowerCase();
+	if (isAllLower) {
+		return cleaned
+			.split(" ")
+			.map((word) => (word ? word.charAt(0).toLocaleUpperCase("vi-VN") + word.slice(1) : ""))
+			.join(" ");
+	}
+	return cleaned.charAt(0).toLocaleUpperCase("vi-VN") + cleaned.slice(1);
+}
+
+/**
+ * Detect whether a synced news article is a short automated summary from third-party outlets.
+ * Automated summaries are marked `noindex` to protect domain authority and core tool rankings
+ * against Scaled Content Abuse signals.
+ */
+export function isAutomatedSummaryArticle(article: {
+	content?: string;
+	summary?: string;
+	sources?: { title?: string; url?: string; source?: string }[];
+}): boolean {
+	const content = String(article?.content || "").trim();
+	const hasExternalSources = Array.isArray(article?.sources) && article.sources.length > 0;
+	const startsWithAggregatorLead =
+		/^(mới đây|theo báo cáo từ|theo thông tin từ|theo nguồn tin|theo\s+[A-ZÀ-Ỹ]|according to|reported by)/i.test(
+			content
+		);
+	if (startsWithAggregatorLead && content.length < 2500) return true;
+	if (hasExternalSources && content.length < 1500) return true;
+	return false;
+}
+
+/**
+ * Infer related commodity from article metadata or title/summary keywords for automatic internal linking.
+ */
+export function detectRelatedCommodity(article: {
+	related_commodity?: "gold" | "oil" | "gas" | "electric" | null;
+	title?: string;
+	summary?: string;
+}): "gold" | "oil" | "gas" | "electric" | null {
+	if (article?.related_commodity) return article.related_commodity;
+	const text = `${article?.title || ""} ${article?.summary || ""}`.toLowerCase();
+	if (/\b(vàng|sjc|pnj|nhẫn 24k|vàng miếng|gold|bullion)\b/i.test(text)) return "gold";
+	if (/\b(xăng|dầu|petrolimex|ron 95|ron 92|diesel|fuel|oil price)\b/i.test(text)) return "oil";
+	if (/\b(giá gas|bình gas|gas 12kg|lpg)\b/i.test(text)) return "gas";
+	if (/\b(giá điện|tiền điện|evn|biểu giá điện|electricity)\b/i.test(text)) return "electric";
+	return null;
+}
